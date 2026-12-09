@@ -14,8 +14,8 @@ export default function LegalPage({
     <div className="mx-auto max-w-2xl px-6 pt-28 pb-24 sm:px-12">
       <Reveal>
         <h1 className="font-display text-4xl tracking-tight sm:text-6xl">{title}</h1>
-        <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.25em] text-dim">
-          Last updated · {updated}
+        <p className="mt-4 flex gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-dim">
+          <span>Last updated</span>{" "}<span>{updated}</span>
         </p>
       </Reveal>
       <Reveal delay={0.08}>

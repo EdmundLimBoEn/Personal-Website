@@ -12,17 +12,17 @@ function Links() {
   if (!fromHome) {
     return (
       <Link href="/photos" className={linkClass}>
-        ← all albums
+        all albums
       </Link>
     );
   }
   return (
     <span className="flex gap-6">
       <Link href="/" className={linkClass}>
-        ← back
+        back
       </Link>
       <Link href="/photos" className={linkClass}>
-        all albums →
+        all albums
       </Link>
     </span>
   );
@@ -35,7 +35,7 @@ export default function AlbumNavLinks() {
     <Suspense
       fallback={
         <Link href="/photos" className={linkClass}>
-          ← all albums
+          all albums
         </Link>
       }
     >

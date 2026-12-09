@@ -42,9 +42,9 @@ export default async function AlbumPage({
         <h1 className="mt-4 font-display text-4xl tracking-tight sm:text-6xl">
           {album.title}
         </h1>
-        <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.25em] text-dim">
-          {album.photos.length} frame{album.photos.length === 1 ? "" : "s"}
-          {album.year ? ` · ${album.year}` : ""}
+        <p className="mt-3 flex gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-dim">
+          <span>{album.photos.length} frame{album.photos.length === 1 ? "" : "s"}</span>
+          {album.year && <>{" "}<span>{album.year}</span></>}
         </p>
       </Reveal>
       <Gallery photos={album.photos} albumTitle={album.title} />

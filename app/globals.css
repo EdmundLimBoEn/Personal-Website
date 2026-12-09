@@ -2,11 +2,11 @@
 
 :root {
   --bg: #070707;
-  --ink: #ece9e2;
-  --dim: #93908a;
-  --faint: #55534e;
-  --line: rgba(236, 233, 226, 0.13);
-  --accent: #ff4d24;
+  --ink: #e8ebf0;
+  --dim: #9298a3;
+  --faint: #565c66;
+  --line: rgba(232, 235, 240, 0.13);
+  --accent: #a9bde0;
 }
 
 @theme inline {
@@ -44,14 +44,17 @@ summary {
   color: #070707;
 }
 
+.uppercase {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
 /* ---- legal / long-form pages ---- */
 .legal-prose h2 {
   margin-top: 0.5rem;
   font-family: var(--font-plex), monospace;
   font-size: 11px;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  color: var(--ink);
+  color: var(--dim);
 }
 .legal-prose a {
   color: var(--ink);
@@ -72,30 +75,6 @@ summary {
 .legal-prose strong {
   color: var(--ink);
   font-weight: 600;
-}
-
-/* ---- film grain over everything ---- */
-.grain::after {
-  content: "";
-  position: fixed;
-  inset: -50%;
-  z-index: 50;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-  opacity: 0.045;
-  animation: grain-shift 0.9s steps(4) infinite;
-}
-
-@keyframes grain-shift {
-  0% { transform: translate(0, 0); }
-  25% { transform: translate(-2%, 3%); }
-  50% { transform: translate(3%, -2%); }
-  75% { transform: translate(-3%, -3%); }
-  100% { transform: translate(2%, 2%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .grain::after { animation: none; }
 }
 
 /* ---- viewfinder focus-frame corner brackets ---- */
@@ -120,12 +99,6 @@ summary {
   56%, 100% { opacity: 0; }
 }
 .blink { animation: blink 1.1s step-end infinite; }
-
-@keyframes rec-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.25; }
-}
-.rec { animation: rec-pulse 1.6s ease-in-out infinite; }
 
 /* ---- staggered page-load reveal ---- */
 @keyframes rise {
