@@ -15,10 +15,10 @@ export default function PhotosPage() {
   return (
     <div className="px-6 pt-28 pb-20 sm:px-12">
       <h1 className="font-display text-5xl tracking-tight sm:text-7xl">
-        Photo<span className="italic font-light">s</span>
+        Photo<span className="font-light">s</span>
       </h1>
-      <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.25em] text-dim">
-        {albums.length} album{albums.length === 1 ? "" : "s"} · a few favourites
+      <p className="mt-4 flex flex-wrap gap-x-2 font-mono text-[11px] uppercase tracking-[0.25em] text-dim">
+        <span>{albums.length} album{albums.length === 1 ? "" : "s"}</span>{" "}<span>a few favourites</span>
       </p>
 
       {albums.length === 0 ? (
@@ -54,10 +54,9 @@ export default function PhotosPage() {
                   <h2 className="font-display text-2xl transition-colors group-hover:text-accent">
                     {album.title}
                   </h2>
-                  <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.18em] text-faint">
-                    {String(i + 1).padStart(2, "0")} · {album.photos.length} frame
-                    {album.photos.length === 1 ? "" : "s"}
-                    {album.year ? ` · ${album.year}` : ""}
+                  <span className="flex shrink-0 gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-faint">
+                    <span>{album.photos.length} frame{album.photos.length === 1 ? "" : "s"}</span>
+                    {album.year && <>{" "}<span>{album.year}</span></>}
                   </span>
                 </div>
                 </Link>

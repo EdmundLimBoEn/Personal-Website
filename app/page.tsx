@@ -62,20 +62,19 @@ function Hero() {
         >
           <FloatingLetters text="Edmund" />
           <br />
-          <FloatingLetters text="Lim" className="italic font-light" />
+          <FloatingLetters text="Lim" className="font-light" />
         </h1>
         <p
-          className="rise mt-8 max-w-md font-mono text-sm leading-relaxed text-dim"
+          className="rise mt-8 flex max-w-md flex-wrap gap-x-3 font-mono text-sm leading-relaxed text-dim"
           style={{ "--rise-delay": "0.45s" } as React.CSSProperties}
         >
-          photographer <span className="text-accent">·</span> vibe coder{" "}
-          <span className="text-accent">·</span> tech enthusiast
+          <span>photographer</span>{" "}<span>vibe coder</span>{" "}<span>tech enthusiast</span>
         </p>
       </div>
 
       {/* camera HUD baseline */}
       <div className="relative z-10 flex items-baseline justify-between border-t border-line px-6 py-3 font-mono text-[10px] uppercase tracking-[0.18em] text-faint sm:px-12">
-        <span>AF-ON · ISO 400 · ƒ/2.8</span>
+        <span className="flex gap-2"><span>AF-ON</span>{" "}<span>ISO 400</span>{" "}<span>ƒ/2.8</span></span>
         <span className="hidden sm:block">1.35°N 103.82°E</span>
         <span>scroll ↓</span>
       </div>
@@ -90,14 +89,14 @@ function PhotoStrip() {
     <section className="border-t border-line">
       <Reveal className="flex items-baseline justify-between px-6 pt-14 pb-8 sm:px-12">
         <h2 className="font-mono text-[11px] uppercase tracking-[0.3em] text-dim">
-          01 <span className="text-accent">/</span> Photos
+          Photos
         </h2>
         <Magnetic>
           <Link
             href="/photos"
             className="font-mono text-[11px] uppercase tracking-[0.2em] text-dim hover:text-accent transition-colors"
           >
-            all albums →
+            all albums
           </Link>
         </Magnetic>
       </Reveal>
@@ -157,7 +156,7 @@ function Projects() {
     <section id="projects" className="border-t border-line scroll-mt-14">
       <Reveal className="px-6 pt-14 pb-8 sm:px-12">
         <h2 className="font-mono text-[11px] uppercase tracking-[0.3em] text-dim">
-          02 <span className="text-accent">/</span> Projects
+          Projects
         </h2>
       </Reveal>
 
@@ -177,21 +176,17 @@ function Projects() {
         </p>
 
         <ol>
-          {PROJECTS.map((p, i) => {
+          {PROJECTS.map((p) => {
             const href = p.live ?? p.github;
             const Row = (
-              <div className="group grid grid-cols-[2rem_1fr] gap-x-4 border-b border-line px-4 py-5 transition-colors last:border-b-0 hover:bg-accent/[0.04] sm:grid-cols-[3rem_14rem_1fr_auto] sm:items-baseline sm:px-6">
-                <span className="font-mono text-xs text-faint">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
+              <div className="group grid gap-x-4 border-b border-line px-4 py-5 transition-colors last:border-b-0 hover:bg-accent/[0.04] sm:grid-cols-[14rem_1fr_auto] sm:items-baseline sm:px-6">
                 <span className="font-mono text-sm font-medium text-ink transition-colors group-hover:text-accent">
                   {p.name}
-                  {href && <span className="ml-1 text-faint group-hover:text-accent">↗</span>}
                 </span>
-                <span className="col-start-2 mt-1 text-sm leading-relaxed text-dim sm:col-start-3 sm:mt-0 sm:pr-8">
+                <span className="mt-1 text-sm leading-relaxed text-dim sm:col-start-2 sm:mt-0 sm:pr-8">
                   {p.tagline}
                 </span>
-                <span className="col-start-2 mt-2 font-mono text-[10px] uppercase tracking-[0.12em] text-faint sm:col-start-4 sm:mt-0 sm:text-right">
+                <span className="mt-2 font-mono text-[10px] uppercase tracking-[0.12em] text-faint sm:col-start-3 sm:mt-0 sm:text-right">
                   {p.stack.map((s) => `[${s}]`).join(" ")}
                 </span>
               </div>
@@ -225,12 +220,12 @@ function About() {
     <section id="about" className="border-t border-line scroll-mt-14">
       <Reveal className="px-6 pt-14 pb-8 sm:px-12">
         <h2 className="font-mono text-[11px] uppercase tracking-[0.3em] text-dim">
-          03 <span className="text-accent">/</span> About
+          About
         </h2>
       </Reveal>
       <Reveal delay={0.08} className="grid gap-10 px-6 pb-20 sm:grid-cols-[1.4fr_1fr] sm:px-12">
         <p className="font-display text-3xl leading-snug sm:text-5xl">
-          Random <span className="italic text-accent">photos</span> and small tools.
+          Random <span className="text-accent">photos</span> and small tools.
         </p>
         <div className="flex flex-col gap-4 font-mono text-xs leading-loose text-dim sm:pt-2">
           <p className="text-base leading-relaxed">
@@ -241,7 +236,7 @@ function About() {
           </p>
           <div className="flex flex-col gap-1 uppercase tracking-[0.15em]">
             <a href={`mailto:${EMAIL}`} className="hover:text-accent transition-colors">
-              → {EMAIL}
+              {EMAIL}
             </a>
             <a
               href={GITHUB_PROFILE}
@@ -249,7 +244,7 @@ function About() {
               rel="noopener noreferrer"
               className="hover:text-accent transition-colors"
             >
-              → github.com/EdmundLimBoEn
+              github.com/EdmundLimBoEn
             </a>
             <a
               href="https://timetable.edmundlim.systems"
@@ -257,7 +252,7 @@ function About() {
               rel="noopener noreferrer"
               className="hover:text-accent transition-colors"
             >
-              → timetable.edmundlim.systems
+              timetable.edmundlim.systems
             </a>
           </div>
         </div>

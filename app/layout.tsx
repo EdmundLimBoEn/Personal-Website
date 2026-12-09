@@ -126,7 +126,7 @@ function Nav() {
             </Link>
           </Magnetic>
         </div>
-        <span className="hidden text-dim sm:block">SG · UTC+8</span>
+        <span className="hidden text-dim sm:flex sm:gap-2"><span>SG</span>{" "}<span>UTC+8</span></span>
       </nav>
     </header>
   );
@@ -140,25 +140,21 @@ function Footer() {
       <div className="flex flex-col gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-dim sm:flex-row sm:items-center sm:justify-between">
         <span className="inline-flex min-h-[44px] items-center">© 2026 Edmund Lim</span>
         <span className="flex flex-wrap items-center gap-x-3">
-          <span className="hidden items-center sm:inline-flex">
-            shot on Canon · built with Next.js
+          <span className="hidden items-center gap-2 sm:inline-flex">
+            <span>shot on Canon</span>{" "}<span>built with Next.js</span>
           </span>
           <a href={GITHUB_PROFILE} className={linkClass}>
             GitHub
           </a>
-          <span aria-hidden>·</span>
           <a href={`mailto:${EMAIL}`} className={linkClass}>
             Email
           </a>
-          <span aria-hidden>·</span>
           <Link href="/privacy" className={linkClass}>
             Privacy
           </Link>
-          <span aria-hidden>·</span>
           <Link href="/terms" className={linkClass}>
             Terms
           </Link>
-          <span aria-hidden>·</span>
           <Link href="/accessibility" className={linkClass}>
             Accessibility
           </Link>
@@ -178,7 +174,7 @@ export default function RootLayout({
       lang="en"
       className={`${fraunces.variable} ${archivo.variable} ${plex.variable} h-full antialiased`}
     >
-      <body className="grain min-h-full flex flex-col" suppressHydrationWarning>
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

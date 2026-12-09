@@ -41,7 +41,7 @@ export default function OpengraphImage() {
               style={{
                 width: 60,
                 height: 6,
-                background: "#ff4d24",
+                background: "#a9bde0",
                 marginBottom: 28,
               }}
             />
@@ -66,9 +66,9 @@ export default function OpengraphImage() {
             }}
           >
             <span>photographer</span>
-            <span style={{ color: "#ff4d24", margin: "0 12px" }}>·</span>
+            <span style={{ color: "#a9bde0", margin: "0 12px" }}>·</span>
             <span>vibe coder</span>
-            <span style={{ color: "#ff4d24", margin: "0 12px" }}>·</span>
+            <span style={{ color: "#a9bde0", margin: "0 12px" }}>·</span>
             <span>tech enthusiast</span>
           </div>
         </div>
