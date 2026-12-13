@@ -11,29 +11,37 @@ export const metadata: Metadata = {
 
 export default function AccessibilityPage() {
   return (
-    <LegalPage title="Accessibility" updated="June 2026">
+    <LegalPage title="Accessibility" updated="December 2026">
       <p>
         I want this site to be usable by as many people as possible and aim to meet{" "}
         <strong>WCAG 2.1 AA</strong> where practical. I&apos;m still working on it.
       </p>
 
-      <h2>What&apos;s in place</h2>
+      <h2>Browsing photographs</h2>
       <ul>
-        <li>Semantic HTML, descriptive alt text on photographs, and keyboard-navigable links.</li>
         <li>
-          Full support for <strong>prefers-reduced-motion</strong>: the film grain, scroll
-          animations, 3D scenes, and custom cursor are turned off when you ask your system to
-          reduce motion.
+          On the homepage, use the previous and next buttons to flip through the prints.
+          Select a print to open its album.
         </li>
-        <li>Touch targets sized for comfortable tapping on mobile.</li>
-        <li>A persistent &quot;FX&quot; switch in the navigation to turn motion effects on or off.</li>
+        <li>
+          Open a photograph to see it full screen. Use the left and right arrow keys,
+          the on-screen buttons or a swipe to move between photographs.
+        </li>
+        <li>
+          Press Escape or use the close button to return to the photograph you opened.
+        </li>
       </ul>
 
-      <h2>Known limitations</h2>
+      <h2>Motion and interaction</h2>
       <p>
-        Some decorative elements (animated hero lettering, the camera-HUD labels) are styled
-        for effect. They are marked decorative for assistive technology, but if anything gets
-        in your way I&apos;d like to know.
+        Use the pause button next to the Singapore clock to stop the drifting dots,
+        moving letters and print animations. The site remembers your choice.
+        You can reach every album through the Photos link without dragging anything.
+      </p>
+      <p>
+        The <strong>Extra effects</strong> switch in the footer adds a custom cursor
+        and an interactive darkroom on supported devices. Your device’s reduced
+        motion setting turns off both the homepage animations and extra effects.
       </p>
 
       <h2>Report an issue</h2>

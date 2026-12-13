@@ -3,6 +3,7 @@
 import { useMotionOK } from "./useMotionOK";
 import { useEffect, useRef } from "react";
 import { useMotionMode } from "./MotionMode";
+import { useHeroMotion } from "./HeroMotion";
 
 /** Pulls its child toward the pointer while hovered; springs back on leave. */
 export default function Magnetic({
@@ -15,6 +16,7 @@ export default function Magnetic({
   className?: string;
 }) {
   const { full } = useMotionMode();
+  const { paused } = useHeroMotion();
   const ok = useMotionOK();
   const outer = useRef<HTMLSpanElement>(null);
   const inner = useRef<HTMLSpanElement>(null);
@@ -22,7 +24,7 @@ export default function Magnetic({
   useEffect(() => {
     const el = outer.current;
     const target = inner.current;
-    if (!el || !target || !full) return;
+    if (!el || !target || !full || paused) return;
     if (!ok || !window.matchMedia("(pointer: fine)").matches) return;
 
     let tx = 0,
@@ -36,8 +38,8 @@ export default function Magnetic({
       x += (tx - x) * 0.18;
       y += (ty - y) * 0.18;
       target.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
-      if (Math.abs(tx - x) < 0.05 && Math.abs(ty - y) < 0.05 && tx === 0 && ty === 0) {
-        target.style.transform = "";
+      if (Math.abs(tx - x) < 0.05 && Math.abs(ty - y) < 0.05) {
+        if (tx === 0 && ty === 0) target.style.transform = "";
         running = false;
         return;
       }
@@ -70,7 +72,7 @@ export default function Magnetic({
       cancelAnimationFrame(raf);
       target.style.transform = "";
     };
-  }, [strength, full, ok]);
+  }, [strength, full, ok, paused]);
 
   return (
     <span ref={outer} className={`inline-block ${className}`}>

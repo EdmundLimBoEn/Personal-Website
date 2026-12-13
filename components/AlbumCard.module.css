@@ -1,0 +1,38 @@
+.card {
+  display: block;
+  min-width: 0;
+}
+
+.cover {
+  position: relative;
+  display: block;
+  background: var(--line);
+  aspect-ratio: 1.48;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.cover img {
+  object-fit: cover;
+  transition: transform .55s cubic-bezier(.22, 1, .36, 1);
+}
+
+.label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem;
+  margin: 1rem 0 .38rem;
+  font-size: clamp(1.28rem, 1.75vw, 1.75rem);
+  font-weight: 570;
+  line-height: 1.17;
+  letter-spacing: -.028em;
+}
+
+.label svg { flex: none; align-self: center; }
+.card:hover .label { color: var(--accent); }
+.card:hover img { transform: scale(1.035); }
+
+@media (max-width: 799px) {
+  .label { margin-top: .8rem; }
+}

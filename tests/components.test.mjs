@@ -40,7 +40,8 @@ function renderScene(children) {
 const frameCallbacks = new Set();
 mock.module('@react-three/fiber', () => ({
   Canvas: ({ children }) => renderScene(children),
-  useThree: () => ({ viewport: { width: 8, height: 6 }, size: { width: 800, height: 600 } }),
+  useLoader: () => ({}),
+  useThree: () => ({ viewport: { width: 8, height: 6 }, size: { width: 800, height: 600, left: 0, top: 0 } }),
   useFrame: callback => useEffect(() => {
     frameCallbacks.add(callback);
     return () => frameCallbacks.delete(callback);
@@ -281,6 +282,14 @@ test('gallery opens a native modal, keeps it open when stepping, and restores fo
   expect(close).toHaveBeenCalledTimes(1);
 });
 
+test('a one-photo album only offers the close button in its viewer', async () => {
+  const photos = [{ src: '/solo.webp', width: 100, height: 100, blurDataURL: '' }];
+  const host = await mount(h(Gallery, { photos, albumTitle: 'Solo' }));
+  await act(() => host.querySelector('button').click());
+  expect(host.querySelectorAll('dialog button')).toHaveLength(1);
+  expect(host.querySelector('dialog button').getAttribute('aria-label')).toBe('Close photo');
+});
+
 const lenisInstances = [];
 mock.module('lenis', () => ({ default: class {
   constructor() {
@@ -297,7 +306,8 @@ const { default: Cursor } = await import('../components/motion/Cursor');
 const { default: Parallax } = await import('../components/motion/Parallax');
 const { default: Magnetic } = await import('../components/motion/Magnetic');
 const { default: FloatingLetters } = await import('../components/motion/FloatingLetters');
-const { LazyHeroScene, LazyPhotoPile } = await import('../components/motion/LazyScene');
+const { LazyPhotoPile } = await import('../components/motion/LazyScene');
+const { HeroMotion, HeroPause } = await import('../components/motion/HeroMotion');
 
 for (const initiallyStopped of [false, true]) {
   for (const closeVia of ['cancel', 'button', 'unmount']) {
@@ -362,6 +372,9 @@ afterEach(() => {
 
 for (const initiallyReduced of [false, true]) {
   test(`live reduced motion stops/restarts effects and releases subscriptions (initial reduce=${initiallyReduced})`, async () => {
+    spyOn(window.HTMLCanvasElement.prototype, 'getContext').mockImplementation(kind =>
+      kind === 'webgl2' ? { getExtension: () => null } : null
+    );
     const listeners = new Set();
     const query = {
       matches: initiallyReduced,
@@ -392,16 +405,19 @@ for (const initiallyReduced of [false, true]) {
     lenisInstances.length = 0;
     localStorage.setItem('motion-fx', '1');
     const host = await mount(h(MotionProvider, null,
-      h(SmoothScroll), h(Cursor), h(LazyHeroScene),
+      h(SmoothScroll), h(Cursor),
       h(LazyPhotoPile, { prints: [{ src: '/test.webp', width: 1, height: 1, album: 'test', title: 'Test' }] }),
       h(Parallax, { className: 'test-parallax' }, 'Photo'),
       h(Magnetic, { className: 'test-magnetic' }, 'Link'),
-      h(FloatingLetters, { className: 'test-letters', text: 'Test' }),
+      h(HeroMotion, { className: 'hero' },
+        h(HeroPause),
+        h(FloatingLetters, { className: 'test-letters', text: 'Test' }),
+      ),
       h(Reveal, null, 'Visible content'),
     ));
     await act(() => { for (const observer of observers) observer.callback([{ isIntersecting: true }]); });
-    expect(listeners.size).toBe(8);
-    expect(host.querySelectorAll('canvas').length).toBe(initiallyReduced ? 0 : 2);
+    expect(listeners.size).toBe(initiallyReduced ? 7 : 8);
+    expect(host.querySelectorAll('canvas').length).toBe(initiallyReduced ? 0 : 3);
     expect(lenisInstances.length).toBe(initiallyReduced ? 0 : 1);
     const change = async reduced => {
       await act(() => {
@@ -411,7 +427,7 @@ for (const initiallyReduced of [false, true]) {
     };
     for (let cycle = 0; cycle < 3; cycle++) {
       await change(false);
-      expect(host.querySelectorAll('canvas').length).toBe(2);
+      expect(host.querySelectorAll('canvas').length).toBe(3);
       expect(host.querySelector('.vf-cursor')).not.toBeNull();
       expect(document.body.classList.contains('has-custom-cursor')).toBe(true);
       expect(active.map(s => s.size)).toEqual([2, 1, 1]);
@@ -421,6 +437,11 @@ for (const initiallyReduced of [false, true]) {
       for (const [id, callback] of pending) { frames.delete(id); callback(100); }
       expect(host.querySelector('.test-magnetic span').style.transform).not.toBe('');
       expect(host.querySelector('.test-letters span').style.transform).not.toBe('');
+      await act(() => host.querySelector('button[aria-label="Pause homepage animation"]').click());
+      expect(host.querySelector('.hero canvas')).toBeNull();
+      expect(host.querySelector('.test-letters span').style.transform).toBe('');
+      await act(() => host.querySelector('button[aria-label="Play homepage animation"]').click());
+      expect(host.querySelectorAll('.hero canvas').length).toBe(2);
       await change(true);
       expect(host.querySelectorAll('canvas').length).toBe(0);
       expect(host.querySelector('.vf-cursor')).toBeNull();

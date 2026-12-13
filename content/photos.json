@@ -1,6 +1,131 @@
 {
   "albums": [
     {
+      "slug": "bangkok-2026",
+      "title": "Bangkok 2026",
+      "photos": [
+        {
+          "src": "/photos/bangkok-2026/edl-1444.webp",
+          "width": 504,
+          "height": 756,
+          "blurDataURL": "data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAABwBgCdASoYACQAPxFwslKsJaSisBVaqYAiCWMAvzgoLOCwD/DaRIlwQl+B56De//ITuGnqx8IKvuJ/8gAA/vK0rpuBYd6GQcVeH/9Xob9E2xx3uXkk6zSwKMkqjYGICe8N7tW7ik5WqzO8uTcGVfz+uHvQkYJNII8F+Xfk2O7XZBnK9fGzWiwvD+sKe6mrGVJqefCN2lnRUUnfvVa9bA8WdDrB1559oeiC7XoxWtS/yvn3OGIHlAAA"
+        },
+        {
+          "src": "/photos/bangkok-2026/edl-1447-hdr-2.webp",
+          "width": 504,
+          "height": 756,
+          "blurDataURL": "data:image/webp;base64,UklGRtwAAABXRUJQVlA4INAAAACQBQCdASoYACQAPwlysVArpyUiqq35cCEJYwDKtBBnEBi2hjTXcnPxNfW4SjCU4NUPYDLWAAD+6+VMNlXwTfnfRue4KkZ4IH2ord27w2I5+Jl+o7Y3/4bFpXju12k6nZtyGsHJ8pShdFZOMDlRoa6cDHifhP4KC/EC5YBbZOjX1ALt1kDumhSbiTrArj4grFhayoyC6PQgXtBQ8e2C8w1yoL9Qak2hVNbTsi+Lt6QVsC+k057UZGSl+tbUJLLAIoWoEeAlo6emX+RQRvUwEAAA"
+        },
+        {
+          "src": "/photos/bangkok-2026/edl-1503.webp",
+          "width": 637,
+          "height": 756,
+          "blurDataURL": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAADQBACdASoYABwAPv1sqlArJiQit/qoAWAfiWkAAFu5u+nybRaBA7G1onvLK4eG4AD+8NUstGR5edgXyhNCceGY5SVdSP+rhnYMGsAP5gzevSF/rHpoIf2qPXNY/KnmLbHZgIrg/uNVWKEZsCDoPNyBtZYAAA=="
+        },
+        {
+          "src": "/photos/bangkok-2026/edl-1398.webp",
+          "width": 756,
+          "height": 504,
+          "blurDataURL": "data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAACwBACdASoYABAAPxFysFAsJqSisAgBgCIJZQAIEC6VHbtGgrtEYUAcOjnzjQoAAP7BmA44l30iOY/MnzfZrQGBL9x2u4AofyuKLetpOQTpew3qxaw+3pNXDk7V68LUcuIn3ivujUE1mQfL/GQXvRotil5Db/rG0i4lQkRr1TMpVSTHS7EXOe+nt1rm4tFbBE67oAAA"
+        },
+        {
+          "src": "/photos/bangkok-2026/edl-0550.webp",
+          "width": 756,
+          "height": 504,
+          "blurDataURL": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAABwBACdASoYABAAPxFysFAsJqSisAgBgCIJbACdL1yBr7HwZ8RUifzupahF8AD+7L/CP3Qf7QxW8yKGWZOsFtInMiJA0Wd5v9pReFV+oriAbWX1pHs+WXicOHhTslg5PCrjeLz03gnIZwW5PF5Zhuna3fWmQDMn5NJQ2vV6sxfiopmJhqwSHlrzTmBpMtfIXira0IIF8AA="
+        },
+        {
+          "src": "/photos/bangkok-2026/edl-1044.webp",
+          "width": 756,
+          "height": 504,
+          "blurDataURL": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAACQAwCdASoYABAAPxFOv1osIqgkmAGAIgljAAEd60jKZ6CDsxoAAP77aOhZjktgSEAXhXtUO7FIai54AAA="
+        },
+        {
+          "src": "/photos/bangkok-2026/edl-1320.webp",
+          "width": 504,
+          "height": 756,
+          "blurDataURL": "data:image/webp;base64,UklGRsYAAABXRUJQVlA4ILoAAAAQBgCdASoYACQAPxF2s1SsJqQjKrgKAYAiCWcABYYBf+ziRQKd1bgj4Wg21z+aUeeh6w0w0iAIUAAA/rUdQVQ95NpsGkmcvy504qMwkzQL5+6zVur4OB1z+7YH1FFZ4kdHrVz2UZvUhRpWhwrqHxHCLKNTF5qrgCYgaWzmKyhQheaU0hsLZXMUULm6RKcmpsPsQF60fIqrtDD8ivJ/ZiStuasKmoH49rPUbrV/8l15uVKE34zaKIZMAAA="
+        },
+        {
+          "src": "/photos/bangkok-2026/edl-0613.webp",
+          "width": 504,
+          "height": 756,
+          "blurDataURL": "data:image/webp;base64,UklGRt4AAABXRUJQVlA4INIAAABQBgCdASoYACQAPxGAtlasJ6SjpWmZgCIJZADCgFzcz97mXrpi5nRPhPRL8WZ5RKACqUJ8BcU3/I+qgAD++FNUrYp4VlUSbMNOnbDSVWbk9esR5O1XFWkghAFK+a888fVbfnNaf9gg40sYEK6ZNN3ArPwCLo7hw+LFIc0f2za4pBxVejfatlypKRXF8mDwFqknig4iDhTkV5u6M658/seJbocGbk6NtHu5Bu4cpRqyxwcIcgu1asqKiLfixwmWN/r2J8xyRVGq7lN5lFQBWlhnBAA="
+        },
+        {
+          "src": "/photos/bangkok-2026/edl-0470.webp",
+          "width": 1707,
+          "height": 2560,
+          "blurDataURL": "data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAABQBgCdASoYACQAPw1ur1AsJiQitVgIAYAhiWUAt+vRQYBhbdVm3GqM2LCvsk+DyKmWN+TKMmjKd1teAAD+y+YMlF0vqgVpE/Dn9OG4V0o5bfaEk7MgCS7775KrJKLQv8Ue4KZHbguMvDTOAOAlrGSvBWn7A8RISZH5onKQPO83HemSS8hp9Xyp1AzG50G5iL2QPnDcfWdfpipiVYIvAJ7tAu3hXY7cEL1lnyEBQMuvy8u6YEBoAAAA"
+        },
+        {
+          "src": "/photos/bangkok-2026/edl-0511.webp",
+          "width": 504,
+          "height": 756,
+          "blurDataURL": "data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAACQBQCdASoYACQAPxF0sFAsJySmtVQIAYAiCWcAyywIC8PyYJ3HbKcsmIXFo2m5pUCbWlIYsAD+7qGc5yrMVfHLtVJmNIuaop5w+cKMM6yqqeVK3TDwtpH5rF/tqjUNzl9rzVwVmupQPaXVQ9h40hJKBY8ble4J/E/ePU4NcI+pw1mq/grkWxjfupq8Oclpej2wyile5WG497vzXLgImeYc1nAAAA=="
+        },
+        {
+          "src": "/photos/bangkok-2026/edl-0527.webp",
+          "width": 756,
+          "height": 504,
+          "blurDataURL": "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAACQBACdASoYABAAPxFysFAsJqSisAgBgCIJagCdABSsBpZvTbT72xa8SqTkapAA/uN9CqXW5d1AF2b8gW9Rqu6HaMk0u2MBD6eKij4VzyHn4wAJQotAYk7xDXQYAx7zAIgDS+pDfLfauFowzkqF+83k3zNrWAXBo+s46ATlC3SaW1wKhQhTmHzyPav8AAAA"
+        },
+        {
+          "src": "/photos/bangkok-2026/edl-0533.webp",
+          "width": 504,
+          "height": 756,
+          "blurDataURL": "data:image/webp;base64,UklGRuoAAABXRUJQVlA4IN4AAADwBQCdASoYACQAPxGAuFYsJ6UjpWmZgCIJbAC7MxvRK3Z7NBkoGoBxs0GTRxJu3GysDyTOibOfMAD+9WyTAV1HLLnZqc6/a+6m8xivn0P5aozVeVT8/WVsgHpAZ7qMzmIj7tvse/o2F2F9kXh8L/2wuw/lLRmaiYYkWAsdBp0vsJNHlL58CjVjOT62leIw/rbO8dZD4NyyLYDzq0lsMudeW6+hnRm7E9+bRLfox1phh8oro7SjC6ny1NI2ftFzf8WMeFPdlvpg9nXePDO7nSZ+v05p16Lyw0UWADu4AAA="
+        },
+        {
+          "src": "/photos/bangkok-2026/edl-0787.webp",
+          "width": 504,
+          "height": 756,
+          "blurDataURL": "data:image/webp;base64,UklGRugAAABXRUJQVlA4INwAAACwBgCdASoYACQAPxF6tFOsJ6SipWzJgCIJZQDMlDnfxtCtuE6fhEo1XyPreya888e5uoPbMB0K5Epxid4HqAD+8xxkK9XzI8lHLdnKS6RV5/4GhqPheaFD3izYhYFOdZ33J8+U0Tu0yhcBOdcOuDj1yVhkIdgMGv/S/V4oOHPqpKVtB4uXXstpm05b2uSBKvlkSO2NOk2diJHuuMKxsLiAl2FwPMDUKe4faO6AtZfpMjjADKdtLg+D0M13V/jBr0eCVR+yghUge0TUoI6WUrD9X5tYtwtDtN3kAAAA"
+        },
+        {
+          "src": "/photos/bangkok-2026/edl-0496.webp",
+          "width": 1280,
+          "height": 1920,
+          "blurDataURL": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAAAwBgCdASoYACQAPxFysVIsJiQisBVaqYAiCWcAAH23Lrpj/EgZj0Jjtd1CO+xhYwaDn2rZafW4pYIAAP7yqpeA3xAPKbo4iIT0Vj0/5URKqkNURqsppf5Kk+nJ42nl/XuXJK7otSZ0JjdKgfunDImn51KvooCL0Njf4jgNrlD7SC1tRRHV01FCVv6ICX0hohr1fueO+Dgu6hwAAAA="
+        },
+        {
+          "src": "/photos/bangkok-2026/edl-1479.webp",
+          "width": 1920,
+          "height": 1280,
+          "blurDataURL": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADwAwCdASoYABAAPxFysFAsJqSisAgBgCIJQBOgA9ilDBSO2Av6ml2gAPuqg8ycPhbaE1cd3d/eLbiwUl78YxL1rVrGVmaSxjHdLsXNex6eXNzil0lemnU0l52OygQrjdOY0SQegS5SzelJNqCgAA=="
+        }
+      ],
+      "year": "2026"
+    },
+    {
+      "slug": "pontianak-2026",
+      "title": "Pontianak 2026",
+      "year": "2026",
+      "photos": [
+        {
+          "src": "/photos/pontianak-2026/edl-0516.webp",
+          "width": 1707,
+          "height": 2560,
+          "blurDataURL": "data:image/webp;base64,UklGRvoAAABXRUJQVlA4IO4AAAAQBgCdASoYACQAPxF8tFIsKCUjqrgMAYAiCUAYboE8JZ48H4xmkyzLdFC6PqE7kDrerUTTsKZVAvAA/RyIgckYaGIBR/iwB0uB766tCy9+s+gyhPxJ6rQY3Adg2pWrGcOvYNpqF6pCAl/laOdyYXHV00Pj12YzYlR1GDFk4rN7OwoFsqBdQiE9qU4guAP0zyV1qKujYQWY1KPpemJF4/zV0bR5k/afJcL5d3sXh9IKsuZODgP4aqOJ2mdLQVYhLnvbZLPz7NaN+0b4zXZiFSSn/o+QDG+b5XRKQSXHLfI6QAXlTa2pXkdDspP6yiAA",
+          "exif": "Canon EOS-1D X · 70mm · f/4 · 1/200 · ISO 100"
+        },
+        {
+          "src": "/photos/pontianak-2026/edl-0517.webp",
+          "width": 1884,
+          "height": 2560,
+          "blurDataURL": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAACwBACdASoYACEAPxF6sVMsJ76iqrgMA9AiCUAXBgm24pKWp2BZayd5qFU4O+oAAP7qT755LO5CxHj858pcSJKc6bLA6vKB6HLsJhu5w7hgcuSkz5rWBVYQtGs0Dlr8QMElbUN3Qe7NyafZ0TNTQjRlAgTpvnsBu82qX1cw5a40IVnFqYAAAA==",
+          "exif": "Canon EOS-1D X · 200mm · f/4 · 1/200 · ISO 125"
+        },
+        {
+          "src": "/photos/pontianak-2026/edl-1129-hdr.webp",
+          "width": 2560,
+          "height": 1707,
+          "blurDataURL": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADQAwCdASoYABAAPxFysFAsJqSisAgBgCIJQBOmUABHhVXeB+Lg6XQA/FyK3S+aU8JrSr+lnvkXeAKeUrO866feRzWu1+8j6hlUYKsTmHpLySEFnhdwPTQT6spuCTgyp18mvgUAAAA=",
+          "exif": "Canon EOS-1D X · 16mm · f/3.2 · 1/1000 · ISO 100"
+        }
+      ]
+    },
+    {
       "slug": "football",
       "title": "Football",
       "year": "2026",
@@ -64,53 +189,52 @@
       ]
     },
     {
-      "slug": "moonhunt",
-      "title": "MoonHunt",
-      "year": "2025",
+      "slug": "singapore-airshow-2026",
+      "title": "Singapore Airshow 2026",
+      "year": "2026",
       "photos": [
         {
-          "src": "/photos/moonhunt/mg-1345.webp",
+          "src": "/photos/singapore-airshow-2026/mg-3792.webp",
           "width": 2560,
           "height": 1707,
-          "blurDataURL": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAACwAgCdASoYABAAPxFysFAsJqSisAgBgCIJaQAAeyAA/vBTiSC+xPh+DgAAAA==",
-          "exif": "Canon EOS 5D Mark II · 200mm · f/9 · 1/40 · ISO 125"
+          "blurDataURL": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAwAwCdASoYABAAPxFysFCsJqSisAgBgCIJZwCo9A/bngQAAPewmopDzefqdPt+GzXVREwukNs5NnahF4iX4pwYftMIAA==",
+          "exif": "Canon EOS 5D Mark II · 200mm · f/5 · 1/1250 · ISO 100"
+        },
+        {
+          "src": "/photos/singapore-airshow-2026/mg-3911.webp",
+          "width": 2560,
+          "height": 1707,
+          "blurDataURL": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAABwAwCdASoYABAAPxF2slEsJySisAgBgCIJZwDCgB6Nvks7Y8AA/fs28vhR2sRPdCpS43qt0gjvenxGwNAAAA==",
+          "exif": "Canon EOS 5D Mark II · 111mm · f/4.5 · 1/1250 · ISO 100"
+        },
+        {
+          "src": "/photos/singapore-airshow-2026/mg-3963.webp",
+          "width": 2560,
+          "height": 1707,
+          "blurDataURL": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABwAwCdASoYABAAPxGCtFIsKaUisAgBgCIJZwC+SDBfcXZ/mAAA/t3Rs+unm1To9ynMGx/FWKe78inSXFFMQAAA",
+          "exif": "Canon EOS 5D Mark II · 191mm · f/5 · 1/1250 · ISO 100"
+        },
+        {
+          "src": "/photos/singapore-airshow-2026/mg-4116.webp",
+          "width": 1707,
+          "height": 2560,
+          "blurDataURL": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAABQBACdASoYACQAPxFyr1AsJqQjMAgBgCIJZwDG9AA3sILua/0F4opl1pMAAIMviVCAr+VITgUs+9KBUkHYNgWVy19gjlorYqEnQmy6WVOIXFDbEt1fWjEnWYkA21OjT3NcUqvZfjwZEAAA",
+          "exif": "Canon EOS 5D Mark II · 169mm · f/5.6 · 1/1250 · ISO 100"
         }
       ]
     },
     {
-      "slug": "national-day-celebrations-2025",
-      "title": "National Day Celebrations 2025",
-      "year": "2025",
+      "slug": "malacca-2026",
+      "title": "Malacca 2026",
       "photos": [
         {
-          "src": "/photos/national-day-celebrations-2025/img005.webp",
-          "width": 2560,
-          "height": 1707,
-          "blurDataURL": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADwAwCdASoYABAAPxFysFCsJqSisAgBgCIJQBjehDdmcVzpKPAxWfqAAP7jD+ge8BPXLOCfowCBR0IaOobcqXsNY3TiV36KkogQItpzrgBIeBQLuH4XjBRMqq8NQbJ1u/d6a1vvAyUt1E5ciWxweQAA",
-          "exif": "Canon EOS 5D Mark II · 70mm · f/7.1 · 1/200 · ISO 2000"
-        },
-        {
-          "src": "/photos/national-day-celebrations-2025/img006.webp",
-          "width": 2560,
-          "height": 1707,
-          "blurDataURL": "data:image/webp;base64,UklGRrgAAABXRUJQVlA4IKwAAABwBACdASoYABAAPxFysFAsJqSisAgBgCIJagCdAywTkQsborYSyWCsPfYzHADNbzCxSR/L9/qlZFOAfgDtkQ5M9r+4RKhFjrjta6bNC3R/YoxvLkPOxaJ8B88XCtgTikW45wSP/0uVSprKNJJohLV9O7YbOLmYh30if1YjXCK49+Vl2EKcIWgV3vANQ/r5aS1l+ekZCtSf6n69HMGJ9ZnkueXkYkYBwxMgAAAA",
-          "exif": "Canon EOS 5D Mark II · 70mm · f/4.5 · 1/100 · ISO 2000"
-        },
-        {
-          "src": "/photos/national-day-celebrations-2025/img010.webp",
-          "width": 2560,
-          "height": 1707,
-          "blurDataURL": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAADwAwCdASoYABAAPxFysFAsJqSisAgBgCIJYgC/WDZCPOi//ZCpd3f4AP7vSyKg7xXg94YL9ljzViVjmIj4JVfZnS3aQbjEW/SmeE6zR3vItdDY0/rVw5u5exY9RDwZNjxht8sxGhaUsSaA24qyvRiB47t07SVkc5js+FQ1kTboxVxy7igAAA==",
-          "exif": "Canon EOS 5D Mark II · 111mm · f/5 · 1/160 · ISO 6400"
-        },
-        {
-          "src": "/photos/national-day-celebrations-2025/img024.webp",
-          "width": 1707,
-          "height": 2560,
-          "blurDataURL": "data:image/webp;base64,UklGRgwBAABXRUJQVlA4IAABAADQBgCdASoYACQAPxGCtVasKCSjpWmZgCIJYwCuHzCgbJoRDLc/yBbWUap42ZHlq1fdc1f7TtO+2ssZaC6swGAA/sUpnPfzie3GiwB5WokUNoOEKZKl6IuGOQ6W2WfrlP9jvI44a0FNv5h3LiparsoBE+PLG/yFTHDLV9PDV5O+ojKF4HXjm9gY+1oNXqW7U0MXybc9PTAwm1oUsRIEfGAbnkqWbvC0t5b4thrzynYKv8vZUGofgfNcp3YhMlxFImqDhsy3yiKj7cnoRmwfpbfSL9Nx3ek7fIXYn8kMrChQ6UI6XLLQr39c2vMru6OJnxOJkfEc5JRX81Qq+QR/lFwA",
-          "exif": "Canon EOS 5D Mark II · 200mm · f/4 · 1/100 · ISO 4000"
+          "src": "/photos/malacca-2026/edl-0192.webp",
+          "width": 1920,
+          "height": 1280,
+          "blurDataURL": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAwCdASoYABAAPxFysVCsJqSisAgBgCIJQBOmUABmnq0PZdnORNAAzhW7lzSGlOSi38qQqH5QmeuUd0XkbynvwKrwlVOtVkKQWX2jcCc+0P14X9wAAA=="
         }
-      ]
+      ],
+      "year": "2026"
     },
     {
       "slug": "sstride-for-wellness-2026",
@@ -165,6 +289,55 @@
           "height": 2560,
           "blurDataURL": "data:image/webp;base64,UklGRtAAAABXRUJQVlA4IMQAAADwBQCdASoYACQAPxGAtVasJ6SjpWmZgCIJZwDCgF0UmKtnXwj7ge5ts6i8neP1/UzG5FccwSVkgAD+U/Wzdh08NxI+l3tZqhKSOvX5FSQ/Q3PSGfNnOwCS9gdFprS/OeW1x9b0ArTq8T9Oxc/B7jLrR/nq2OZ7sxCdwqz/l89y6JGus8anpSf2K3OGvNDlbEyALK8TvgUc8z4lCQBYhz1BFsfs0qBEjuEFoMkvaEi1Mfq9a+O9k6KXo5xcHWQ2pwdAcAAA",
           "exif": "Canon EOS 5D Mark II · 144mm · f/6.3 · 1/400 · ISO 100"
+        },
+        {
+          "src": "/photos/sstride-for-wellness-2026/sstride-2026-edmund-15.webp",
+          "width": 2560,
+          "height": 1707,
+          "blurDataURL": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAABQBACdASoYABAAPxFysFAsJqSisAgBgCIJYgDG9q/w0LZRIoY4uCPYDCugAP7V5WiU05KtMcg58i2cb0EACmC/gX8Z9bNxdaSITg7IjcWlTHEo3rFlpyj6rKyjJT1aVYJ/qIZaNqQQbCQsrPsB8YrXM243gXmLww6KDwAA",
+          "exif": "Canon EOS 5D Mark II · 85mm · f/5.6 · 1/200 · ISO 100"
+        },
+        {
+          "src": "/photos/sstride-for-wellness-2026/sstride-2026-edmund-3.webp",
+          "width": 2560,
+          "height": 1707,
+          "blurDataURL": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAAAQBACdASoYABAAPxFysFAsJqSisAgBgCIJZwCxHn8AwGc7t3RwDBl5gAD81BU8kDM0mqm0UXjNnUE26nhlC4zCsjSVNsOVDOSXXQFoGBfhBMX70BowfiPmMmlnVr++TqZpf7EfAAA=",
+          "exif": "Canon EOS 5D Mark II · 70mm · f/4 · 1/80 · ISO 320"
+        }
+      ]
+    },
+    {
+      "slug": "national-day-celebrations-2025",
+      "title": "National Day Celebrations 2025",
+      "year": "2025",
+      "photos": [
+        {
+          "src": "/photos/national-day-celebrations-2025/img005.webp",
+          "width": 2560,
+          "height": 1707,
+          "blurDataURL": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADwAwCdASoYABAAPxFysFCsJqSisAgBgCIJQBjehDdmcVzpKPAxWfqAAP7jD+ge8BPXLOCfowCBR0IaOobcqXsNY3TiV36KkogQItpzrgBIeBQLuH4XjBRMqq8NQbJ1u/d6a1vvAyUt1E5ciWxweQAA",
+          "exif": "Canon EOS 5D Mark II · 70mm · f/7.1 · 1/200 · ISO 2000"
+        },
+        {
+          "src": "/photos/national-day-celebrations-2025/img006.webp",
+          "width": 2560,
+          "height": 1707,
+          "blurDataURL": "data:image/webp;base64,UklGRrgAAABXRUJQVlA4IKwAAABwBACdASoYABAAPxFysFAsJqSisAgBgCIJagCdAywTkQsborYSyWCsPfYzHADNbzCxSR/L9/qlZFOAfgDtkQ5M9r+4RKhFjrjta6bNC3R/YoxvLkPOxaJ8B88XCtgTikW45wSP/0uVSprKNJJohLV9O7YbOLmYh30if1YjXCK49+Vl2EKcIWgV3vANQ/r5aS1l+ekZCtSf6n69HMGJ9ZnkueXkYkYBwxMgAAAA",
+          "exif": "Canon EOS 5D Mark II · 70mm · f/4.5 · 1/100 · ISO 2000"
+        },
+        {
+          "src": "/photos/national-day-celebrations-2025/img010.webp",
+          "width": 2560,
+          "height": 1707,
+          "blurDataURL": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAADwAwCdASoYABAAPxFysFAsJqSisAgBgCIJYgC/WDZCPOi//ZCpd3f4AP7vSyKg7xXg94YL9ljzViVjmIj4JVfZnS3aQbjEW/SmeE6zR3vItdDY0/rVw5u5exY9RDwZNjxht8sxGhaUsSaA24qyvRiB47t07SVkc5js+FQ1kTboxVxy7igAAA==",
+          "exif": "Canon EOS 5D Mark II · 111mm · f/5 · 1/160 · ISO 6400"
+        },
+        {
+          "src": "/photos/national-day-celebrations-2025/img024.webp",
+          "width": 1707,
+          "height": 2560,
+          "blurDataURL": "data:image/webp;base64,UklGRgwBAABXRUJQVlA4IAABAADQBgCdASoYACQAPxGCtVasKCSjpWmZgCIJYwCuHzCgbJoRDLc/yBbWUap42ZHlq1fdc1f7TtO+2ssZaC6swGAA/sUpnPfzie3GiwB5WokUNoOEKZKl6IuGOQ6W2WfrlP9jvI44a0FNv5h3LiparsoBE+PLG/yFTHDLV9PDV5O+ojKF4HXjm9gY+1oNXqW7U0MXybc9PTAwm1oUsRIEfGAbnkqWbvC0t5b4thrzynYKv8vZUGofgfNcp3YhMlxFImqDhsy3yiKj7cnoRmwfpbfSL9Nx3ek7fIXYn8kMrChQ6UI6XLLQr39c2vMru6OJnxOJkfEc5JRX81Qq+QR/lFwA",
+          "exif": "Canon EOS 5D Mark II · 200mm · f/4 · 1/100 · ISO 4000"
         }
       ]
     }

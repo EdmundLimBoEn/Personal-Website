@@ -1,32 +1,52 @@
 # edmundlim.systems
 
-Personal portfolio — photographer · vibe coder · tech enthusiast.
+Edmund Lim’s photography and development portfolio.
 
-Dark, photo-first design: near-black canvas, photos carry the color, terminal-styled
-projects section. Fully static — no DB, no CMS.
+The homepage pairs a stack of prints with selected albums and projects. Visitors
+can browse by album or open all photos in one gallery. A 2D particle field reacts
+to taps and pointer movement. The pause button by the clock and the system’s
+reduced motion setting both stop the homepage animations. The footer’s Extra
+effects switch enables the interactive darkroom on supported devices. Pages are generated
+at build time, with no database or CMS.
 
-**Stack:** Next.js (App Router) · TypeScript · Tailwind 4 · Bun · Vercel
+Next.js (App Router) · TypeScript · Tailwind 4 · Bun · Vercel
 
 ## Develop
 
 ```bash
 bun install
-bun dev
+bun run dev
 ```
+
+## Verify changes
+
+```bash
+bun run typecheck
+bun run test
+bun run build
+bun run test:browser
+```
+
+See [browser test setup](tests/README.md) for Chromium options.
 
 ## Adding photos
 
 The site never reads the NAS at runtime. It renders only from `content/photos.json`,
-which is generated from a curated set of originals:
+which is generated from a curated set of originals. **Each import replaces the
+whole catalogue.** Make sure every album you want to keep is present in
+`photos-src/` before running it.
 
 1. Drop picks into `photos-src/<Album Name>/*.jpg` — the folder name becomes the
    album title. `photos-src/` is gitignored (originals stay local).
-2. Run `bun run photos`. For each image this:
-   - resizes to max 2560px and re-encodes as WebP into `public/photos/<album-slug>/`
-   - **strips all EXIF/GPS metadata** from the published file
-   - records only camera/exposure info (never GPS) in the manifest for captions
-3. Commit `content/photos.json` and `public/photos/` — both are checked in so
-   builds are deterministic.
+2. Run `bun run photos`. The importer creates WebP files in `public/photos/<album-slug>/`
+   up to 2560px on the long edge. It strips embedded metadata and keeps only
+   the year and camera or exposure details for display.
+3. Add alt text in `content/photography.ts` for each new photo. The order of the
+   `selections` entries sets album order. Set `print` and `cover` to the generated
+   filename without `.webp` to choose the homepage print and album cover. The
+   first print also appears on the homepage share card.
+4. Review the diff and the photographs before publishing. Commit only the web
+   copies in `public/photos/`, the manifest and the selections.
 
 Imports reject empty or colliding album/image slugs before writing output. Missing
 originals or conversion failures leave the published catalogue intact. Replacements
@@ -59,12 +79,10 @@ filesystem durability across hardware failure or power loss.
 Folders named `close ups` (any spelling) are refused by a hard-coded denylist and
 will never be published.
 
-The hero image is the first photo of the first album (albums and files sort
-alphabetically) — rename files to control ordering.
-
 ## Projects list
 
-Hand-edited in `content/projects.ts`.
+Edit `content/projects.ts` to change the project order, descriptions, stacks and
+links. The sketches in `components/Marks.tsx` use the same project slugs.
 
 ## Deploy
 
@@ -73,5 +91,5 @@ bunx vercel          # preview
 bunx vercel --prod   # production
 ```
 
-Domain: `edmundlim.systems` (root). The timetable stays at
+The portfolio lives at `edmundlim.systems`. The timetable stays at
 `timetable.edmundlim.systems`.

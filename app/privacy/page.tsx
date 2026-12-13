@@ -11,17 +11,17 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy" updated="June 2026">
+    <LegalPage title="Privacy" updated="December 2026">
       <p>
         This is a personal portfolio site. It is built to collect as little of your data as
         possible. There are no accounts, no logins, and no advertising.
       </p>
 
-      <h2>Cookies</h2>
+      <h2>Cookies and preferences</h2>
       <p>
-        This site sets <strong>no cookies</strong> and uses no client-side storage to track
-        you across visits. Because nothing identifying is stored on your device, there is no
-        cookie-consent banner.
+        This site sets <strong>no cookies</strong>. Your browser uses local storage to
+        remember whether you paused the homepage animation or switched on Extra effects.
+        Both preferences stay on your device.
       </p>
 
       <h2>Analytics</h2>
