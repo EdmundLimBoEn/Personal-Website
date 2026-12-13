@@ -2,14 +2,13 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Canvas, useThree, useFrame, type ThreeEvent } from "@react-three/fiber";
+import { Canvas, useThree, useFrame, useLoader, type ThreeEvent } from "@react-three/fiber";
 import {
   Physics,
   RigidBody,
   CuboidCollider,
   type RapierRigidBody,
 } from "@react-three/rapier";
-import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import type { PrintPhoto } from "../motion/LazyScene";
 
@@ -52,7 +51,7 @@ function Print({
 }) {
   const body = useRef<RapierRigidBody>(null);
   const { viewport } = useThree();
-  const tex = useTexture(optimized(data.src));
+  const tex = useLoader(THREE.TextureLoader, optimized(data.src));
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
 
@@ -344,26 +343,26 @@ export default function PhotoPile({ prints }: { prints: PrintPhoto[] }) {
   }, []);
 
   return (
-    <section ref={section} className="relative border-t border-line">
-      <div className="flex items-baseline justify-between px-6 pt-14 pb-4 sm:px-12">
-        <h2 className="font-mono text-[11px] uppercase tracking-[0.3em] text-dim">
-          FX <span className="text-accent">/</span> Darkroom
-        </h2>
+    <section ref={section} className="relative bg-[#15161a] text-white">
+      <div className="wrap flex flex-wrap items-center justify-between gap-4 pt-12">
+        <h2 className="section-title">Darkroom</h2>
         <button
           onClick={() => setGravityOn((g) => !g)}
           data-cursor="link"
-          className="cursor-pointer font-mono text-[11px] uppercase tracking-[0.2em] text-dim transition-colors hover:text-accent"
-          aria-pressed={!gravityOn}
+          className="button border-white/60!"
+          aria-pressed={gravityOn}
         >
-          G <span className="text-accent">▸</span> {gravityOn ? "9.81" : "0.00"} m/s²
+          Gravity <span aria-hidden="true">{gravityOn ? "on" : "off"}</span>
         </button>
       </div>
-
+      <p className="wrap pt-4 pb-6 text-white/75">
+        Drag a print to toss it, or select one to open its album.
+      </p>
       <div
         ref={wrap}
         data-cursor="drag"
-        className="relative h-[78svh] overflow-hidden"
-        aria-label="Interactive pile of photo prints. Drag to toss, click to open the album."
+        className="relative h-[65svh] overflow-hidden"
+        aria-hidden="true"
       >
         <Canvas
           dpr={[1, 1.75]}
@@ -391,9 +390,6 @@ export default function PhotoPile({ prints }: { prints: PrintPhoto[] }) {
         </Canvas>
       </div>
 
-      <p className="px-6 pb-10 pt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-faint sm:px-12">
-        drag the prints · click one to open its album · toggle gravity ↑
-      </p>
     </section>
   );
 }

@@ -40,6 +40,7 @@ function renderScene(children) {
 const frameCallbacks = new Set();
 mock.module('@react-three/fiber', () => ({
   Canvas: ({ children }) => renderScene(children),
+  useLoader: () => ({}),
   useThree: () => ({ viewport: { width: 8, height: 6 }, size: { width: 800, height: 600 } }),
   useFrame: callback => useEffect(() => {
     frameCallbacks.add(callback);
@@ -281,6 +282,14 @@ test('gallery opens a native modal, keeps it open when stepping, and restores fo
   expect(close).toHaveBeenCalledTimes(1);
 });
 
+test('a one-photo album only offers the close button in its viewer', async () => {
+  const photos = [{ src: '/solo.webp', width: 100, height: 100, blurDataURL: '' }];
+  const host = await mount(h(Gallery, { photos, albumTitle: 'Solo' }));
+  await act(() => host.querySelector('button').click());
+  expect(host.querySelectorAll('dialog button')).toHaveLength(1);
+  expect(host.querySelector('dialog button').getAttribute('aria-label')).toBe('Close photo');
+});
+
 const lenisInstances = [];
 mock.module('lenis', () => ({ default: class {
   constructor() {
@@ -362,6 +371,7 @@ afterEach(() => {
 
 for (const initiallyReduced of [false, true]) {
   test(`live reduced motion stops/restarts effects and releases subscriptions (initial reduce=${initiallyReduced})`, async () => {
+    spyOn(window.HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ getExtension: () => null });
     const listeners = new Set();
     const query = {
       matches: initiallyReduced,

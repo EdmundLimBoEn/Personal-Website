@@ -1,6 +1,10 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+
+const SmoothScroll = dynamic(() => import("./SmoothScroll"), { ssr: false });
+const Cursor = dynamic(() => import("./Cursor"), { ssr: false });
 
 const MotionModeContext = createContext<{ full: boolean; toggle: () => void }>({
   full: false,
@@ -43,7 +47,11 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Nav switch for the full-motion experience. */
+export function MotionEffects() {
+  const { full } = useMotionMode();
+  return full && <><SmoothScroll /><Cursor /></>;
+}
+
 export function FxToggle() {
   const { full, toggle } = useMotionMode();
   return (
@@ -51,10 +59,9 @@ export function FxToggle() {
       onClick={toggle}
       aria-pressed={full}
       title="Toggle motion effects"
-      className="inline-flex min-h-[48px] cursor-pointer items-center font-mono text-[11px] uppercase tracking-[0.2em] text-ink transition-colors hover:text-accent"
+      className="fx-toggle"
     >
-      FX{" "}
-      <span className={full ? "text-accent" : "text-dim"}>{full ? "●" : "○"}</span>
+      Extra effects <span aria-hidden="true" />
     </button>
   );
 }

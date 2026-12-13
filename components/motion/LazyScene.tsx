@@ -17,11 +17,27 @@ export type PrintPhoto = {
   title: string;
 };
 
-/** Transparent WebGL layer over the hero; unmounts once scrolled past.
- *  Calm mode: cursor-reactive particles only. Full mode: + HUD chips & brackets. */
-export function LazyHeroScene() {
+let webGL: boolean | undefined;
+
+function useSceneEnabled() {
   const ok = useMotionOK();
   const { full } = useMotionMode();
+  const [supported, setSupported] = useState(false);
+  useEffect(() => {
+    if (!ok || !full) return;
+    if (webGL === undefined) {
+      const gl = document.createElement("canvas").getContext("webgl2");
+      webGL = !!gl;
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    }
+    setSupported(webGL);
+  }, [ok, full]);
+  return ok && full && supported;
+}
+
+/** The optional WebGL layer unmounts once scrolled past. */
+export function LazyHeroScene() {
+  const enabled = useSceneEnabled();
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
 
@@ -37,15 +53,14 @@ export function LazyHeroScene() {
 
   return (
     <div ref={ref} className="pointer-events-none absolute inset-0 z-[5]" aria-hidden="true">
-      {ok && visible && <HeroScene full={full} />}
+      {enabled && visible && <HeroScene full />}
     </div>
   );
 }
 
 /** Physics photo-pile section; full-FX mode only, loads when scrolled near. */
 export function LazyPhotoPile({ prints }: { prints: PrintPhoto[] }) {
-  const ok = useMotionOK();
-  const { full } = useMotionMode();
+  const enabled = useSceneEnabled();
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
 
@@ -66,5 +81,5 @@ export function LazyPhotoPile({ prints }: { prints: PrintPhoto[] }) {
   }, []);
 
   if (prints.length === 0) return null;
-  return <div ref={ref}>{ok && full && near && <PhotoPile prints={prints} />}</div>;
+  return <div ref={ref}>{enabled && near && <PhotoPile prints={prints} />}</div>;
 }

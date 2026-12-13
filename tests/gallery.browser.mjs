@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { before, after, test } from 'node:test';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright-core';
@@ -14,7 +15,7 @@ before(async () => {
     for (let attempt = 0; ; attempt++) {
       if (server.exitCode !== null) throw new Error('Local test server could not start.');
       try { if ((await fetch(baseURL)).ok) break; } catch {}
-      if (attempt === 120) throw new Error('Build the app before running tests (npm run build).');
+      if (attempt === 120) throw new Error('Build the app before running tests (bun run build).');
       await new Promise(resolve => setTimeout(resolve, 500));
     }
   }
@@ -28,13 +29,18 @@ after(async () => {
   server?.kill();
 });
 
-async function withPage(options, run) {
+async function withPage({ effects = false, ...options }, run) {
   const context = await browser.newContext({ baseURL, ...options });
-  try { await run(await context.newPage()); } finally { await context.close(); }
+  try {
+    if (effects) await context.addInitScript(() => localStorage.setItem('motion-fx', '1'));
+    await run(await context.newPage());
+  } finally {
+    await context.close();
+  }
 }
 
-test('normal-motion modal isolates background wheel scrolling and restores scrolling on close', async () => {
-  await withPage({ reducedMotion: 'no-preference', hasTouch: false, viewport: { width: 1000, height: 600 } }, async page => {
+test('opt-in motion modal isolates background wheel scrolling and restores scrolling on close', async () => {
+  await withPage({ effects: true, reducedMotion: 'no-preference', hasTouch: false, viewport: { width: 1000, height: 600 } }, async page => {
     await page.goto('/photos/football');
     await page.waitForFunction(() => document.documentElement.classList.contains('lenis'));
     await page.mouse.move(500, 300);
@@ -54,7 +60,7 @@ test('normal-motion modal isolates background wheel scrolling and restores scrol
         assert.equal(await page.evaluate(() => window.scrollY), position);
       }
       if (close === 'Escape') await page.keyboard.press('Escape');
-      else await dialog.getByRole('button', { name: /esc \/ close/ }).click();
+      else await dialog.getByRole('button', { name: 'Close photo' }).click();
       await dialog.waitFor({ state: 'detached' });
       const afterClose = await page.evaluate(() => window.scrollY);
       await page.mouse.move(500, 300);
@@ -64,8 +70,8 @@ test('normal-motion modal isolates background wheel scrolling and restores scrol
   });
 });
 
-test('normal-motion desktop gallery restores native modal cursors', async () => {
-  await withPage({ reducedMotion: 'no-preference', hasTouch: false }, async page => {
+test('opt-in motion desktop gallery restores native modal cursors', async () => {
+  await withPage({ effects: true, reducedMotion: 'no-preference', hasTouch: false }, async page => {
     await page.goto('/photos/football');
     await page.waitForFunction(() => document.body.classList.contains('has-custom-cursor'));
     assert.equal(await page.evaluate(() => matchMedia('(pointer: fine)').matches), true);
@@ -94,9 +100,9 @@ test('gallery contains focus, blocks background focus, navigates and restores th
     await opener.click();
     const dialog = page.getByRole('dialog');
     await dialog.waitFor();
-    assert.equal(await page.getByRole('button', { name: /esc \/ close/ }).evaluate(el => el === document.activeElement), true);
+    assert.equal(await page.getByRole('button', { name: 'Close photo' }).evaluate(el => el === document.activeElement), true);
     assert.equal(await dialog.evaluate(el => el.matches(':modal')), true);
-    await page.locator('[title="Toggle motion effects"]').evaluate(el => el.focus());
+    await page.getByRole('button', { name: 'Extra effects' }).evaluate(el => el.focus());
     assert.equal(await dialog.evaluate(el => el.contains(document.activeElement)), true);
     for (const key of ['Shift+Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Tab']) {
       await page.keyboard.press(key);
@@ -110,14 +116,14 @@ test('gallery contains focus, blocks background focus, navigates and restores th
     await dialog.waitFor({ state: 'detached' });
     assert.equal(await opener.evaluate(el => el === document.activeElement), true);
     await opener.click();
-    await page.getByRole('button', { name: /esc \/ close/ }).click();
+    await page.getByRole('button', { name: 'Close photo' }).click();
     assert.equal(await opener.evaluate(el => el === document.activeElement), true);
     assert.equal(await page.evaluate(() => document.body.style.overflow), '');
   });
 });
 
 test('live reduced-motion changes stop and restart the cursor and smooth scrolling', async () => {
-  await withPage({ reducedMotion: 'no-preference', hasTouch: false }, async page => {
+  await withPage({ effects: true, reducedMotion: 'no-preference', hasTouch: false }, async page => {
     await page.goto('/photos/football');
     const waitForMotion = enabled => page.waitForFunction(expected =>
       document.body.classList.contains('has-custom-cursor') === expected &&
@@ -131,5 +137,159 @@ test('live reduced-motion changes stop and restart the cursor and smooth scrolli
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await waitForMotion(true);
     }
+  });
+});
+
+test('the homepage stays usable without the optional 3D effects and the photo stack wraps', async () => {
+  await withPage({ viewport: { width: 1366, height: 768 } }, async page => {
+    await page.goto('/');
+    const deck = page.getByRole('group', { name: 'Featured albums' });
+    const photo = deck.getByRole('link');
+    await page.waitForFunction(() => document.querySelector('time')?.textContent.includes(':'));
+    assert.equal(await page.locator('canvas, .vf-cursor, html.lenis').count(), 0);
+    const firstAlbum = await photo.getAttribute('href');
+    await deck.getByRole('button', { name: 'Previous album' }).click();
+    assert.notEqual(await photo.getAttribute('href'), firstAlbum);
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await photo.getAttribute('href'), firstAlbum);
+    const { albums } = JSON.parse(await readFile(
+      new URL('../content/photos.json', import.meta.url), 'utf8'
+    ));
+    const visited = new Set();
+    for (let i = 0; i < albums.length; i++) {
+      visited.add(await photo.getAttribute('href'));
+      await deck.getByRole('button', { name: 'Next album' }).click();
+    }
+    assert.equal(await photo.getAttribute('href'), firstAlbum);
+    assert.equal(visited.size, albums.length);
+    for (const { slug } of albums) assert.ok(visited.has(`/photos/${slug}?from=home`));
+    await photo.click();
+    await page.waitForURL(firstAlbum);
+    await page.getByRole('navigation', { name: 'Photo navigation' }).getByRole('link', { name: 'Home' }).click();
+    await page.waitForURL('/');
+  });
+});
+
+test('dragging a print changes albums without following the link', async () => {
+  await withPage({ viewport: { width: 1040, height: 800 } }, async page => {
+    await page.goto('/');
+    const photo = page.getByRole('group', { name: 'Featured albums' }).getByRole('link');
+    await page.waitForFunction(() => document.querySelector('time')?.textContent.includes(':'));
+    const href = await photo.getAttribute('href');
+    const box = await photo.boundingBox();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    for (const delta of [-120, 120]) {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + delta, y, { steps: 10 });
+      await page.mouse.up();
+      assert.equal(new URL(page.url()).pathname, '/');
+      assert.equal((await photo.getAttribute('href')) === href, delta > 0);
+    }
+    await photo.click();
+    await page.waitForURL(href);
+  });
+});
+
+async function swipeLeft(page, locator) {
+  const box = await locator.boundingBox();
+  const session = await page.context().newCDPSession(page);
+  try {
+    for (const [type, x] of [['touchStart', .8], ['touchMove', .6], ['touchMove', .3], ['touchMove', .2], ['touchMove', .19], ['touchEnd']]) {
+      await session.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: x ? [{ x: box.x + box.width * x, y: box.y + box.height / 2 }] : [],
+      });
+      if (type === 'touchMove') await page.waitForTimeout(45);
+    }
+  } finally {
+    await session.detach();
+  }
+}
+
+test('mobile swipes work on prints and the full gallery, including with reduced motion', async () => {
+  await withPage({ reducedMotion: 'reduce', hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } }, async page => {
+    await page.goto('/');
+    const photo = page.getByRole('group', { name: 'Featured albums' }).getByRole('link');
+    await page.waitForFunction(() => document.querySelector('time')?.textContent.includes(':'));
+    const before = await photo.getAttribute('href');
+    await swipeLeft(page, photo);
+    await page.waitForFunction(href => document.querySelector('[aria-roledescription="carousel"] a')?.getAttribute('href') !== href, before);
+    assert.equal(new URL(page.url()).pathname, '/');
+    await page.getByRole('link', { name: 'View photos' }).tap();
+    await page.waitForURL('/photos');
+    await page.getByRole('button', { name: /^All photos/ }).tap();
+    await page.getByRole('button', { name: /^Open photo 1 of/ }).tap();
+    const dialog = page.getByRole('dialog');
+    await swipeLeft(page, dialog.locator('img'));
+    await page.waitForFunction(() => document.querySelector('dialog').textContent.includes('02/'));
+    await dialog.getByRole('button', { name: 'Close photo' }).tap();
+    await dialog.waitFor({ state: 'detached' });
+    await page.getByRole('button', { name: /^Albums/ }).tap();
+    assert.equal(await page.getByRole('button', { name: /^Open photo/ }).count(), 0);
+  });
+});
+
+test('mobile navigation reaches the right section from an album and fits a small screen', async () => {
+  await withPage({ viewport: { width: 320, height: 680 }, reducedMotion: 'reduce' }, async page => {
+    await page.goto('/photos/football');
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    for (const name of ['Projects', 'About']) {
+      const link = nav.getByRole('link', { name });
+      await link.click();
+      const id = name.toLowerCase();
+      await page.waitForURL('/#' + id);
+      await page.waitForFunction(id => document.querySelector('nav [aria-current]')?.hash === '#' + id, id);
+      const section = await page.locator('#' + id).boundingBox();
+      assert.ok(section.y >= 70 && section.y < 200);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    }
+    await nav.getByRole('link', { name: 'Photos' }).click();
+    await page.waitForURL('/photos');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+  });
+});
+
+test('album links, covers and share metadata follow the same order without JavaScript', async () => {
+  await withPage({ javaScriptEnabled: false }, async page => {
+    await page.goto('/photos');
+    const cards = page.locator('main a[href^="/photos/"]');
+    const paths = await cards.evaluateAll(links => links.map(link => link.pathname));
+    assert.ok(paths.length > 1);
+    await cards.first().click();
+    for (const path of paths) {
+      await page.waitForURL(path);
+      const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+      const shared = await page.locator('meta[property="og:url"]').getAttribute('content');
+      const cover = await page.locator('meta[property="og:image"]').getAttribute('content');
+      assert.equal(new URL(canonical).pathname, path);
+      assert.equal(shared, canonical);
+      assert.ok(new URL(cover).pathname.startsWith(path + '/'));
+      await page.getByRole('link', { name: /^Next album/ }).click();
+    }
+    await page.waitForURL(paths[0]);
+  });
+});
+
+test('opting into effects on a device without WebGL leaves the print stack usable', async () => {
+  await withPage({ effects: true, reducedMotion: 'no-preference' }, async page => {
+    await page.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+        if (type === 'webgl2') {
+          window.triedWebGL = true;
+          return null;
+        }
+        return original.call(this, type, ...args);
+      };
+    });
+    await page.goto('/');
+    await page.waitForFunction(() => window.triedWebGL);
+    const deck = page.getByRole('group', { name: 'Featured albums' });
+    const href = await deck.getByRole('link').getAttribute('href');
+    await deck.getByRole('button', { name: 'Next album' }).click();
+    assert.notEqual(await deck.getByRole('link').getAttribute('href'), href);
+    assert.equal(await page.locator('canvas').count(), 0);
   });
 });

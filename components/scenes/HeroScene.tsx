@@ -55,10 +55,10 @@ function makeChipTexture(text: string, accent = false) {
   c.width = w;
   c.height = h;
   ctx.clearRect(0, 0, w, h);
-  ctx.strokeStyle = accent ? "rgba(77,159,255,0.9)" : "rgba(236,233,226,0.45)";
+  ctx.strokeStyle = accent ? "rgba(36,78,232,0.35)" : "rgba(40,48,72,0.17)";
   ctx.lineWidth = scale;
   ctx.strokeRect(scale / 2, scale / 2, w - scale, h - scale);
-  ctx.fillStyle = accent ? "#4d9fff" : "#ece9e2";
+  ctx.fillStyle = accent ? "rgba(36,78,232,0.48)" : "rgba(40,48,72,0.3)";
   ctx.font = `500 ${13 * scale}px "${family}", monospace`;
   ctx.textBaseline = "middle";
   ctx.textAlign = "center";
@@ -135,7 +135,7 @@ function BracketCorner({ flip = [1, 1] }: { flip?: [number, number] }) {
   const len = 0.5;
   const thick = 0.035;
   const mat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: "#ece9e2", transparent: true, opacity: 0.55 }),
+    () => new THREE.MeshBasicMaterial({ color: "#244ee8", transparent: true, opacity: 0.27 }),
     []
   );
   useEffect(() => () => mat.dispose(), [mat]);
@@ -209,7 +209,7 @@ function Particles({ ptr, count = 70 }: { ptr: React.RefObject<THREE.Vector3>; c
   return (
     <instancedMesh ref={mesh} args={[undefined, undefined, count]} frustumCulled={false}>
       <circleGeometry args={[0.012, 6]} />
-      <meshBasicMaterial color="#93908a" transparent opacity={0.7} depthWrite={false} />
+      <meshBasicMaterial color="#244ee8" transparent opacity={0.34} depthWrite={false} />
     </instancedMesh>
   );
 }
@@ -233,20 +233,19 @@ function Scene({ full }: { full: boolean }) {
       <Particles ptr={ptr} count={full ? 70 : 90} />
       {full && (
         <>
-          {/* HUD chips — kept toward the top/right, clear of the DOM headline bottom-left */}
-          <Floater home={[w * 0.55, h * 0.45, 0]} ptr={ptr}>
+          <Floater home={[w * 0.48, h * 0.85, 0]} ptr={ptr}>
             <Chip text="ISO 400" />
           </Floater>
-          <Floater home={[w * 0.7, h * 0.05, 0]} ptr={ptr} amp={0.4}>
+          <Floater home={[w * 0.9, h * 0.05, 0]} ptr={ptr} amp={0.4}>
             <Chip text="ƒ/2.8" />
           </Floater>
-          <Floater home={[w * 0.25, h * 0.7, 0]} ptr={ptr} amp={0.35}>
+          <Floater home={[w * 0.08, h * 0.66, 0]} ptr={ptr} amp={0.35}>
             <Chip text="1/500" />
           </Floater>
-          <Floater home={[-w * 0.45, h * 0.55, 0]} ptr={ptr} amp={0.45}>
+          <Floater home={[-w * 0.32, h * 0.89, 0]} ptr={ptr} amp={0.3}>
             <Chip text="REC ●" accent />
           </Floater>
-          <Floater home={[-w * 0.7, -h * 0.05, 0]} ptr={ptr} amp={0.3}>
+          <Floater home={[-w * 0.17, -h * 0.8, 0]} ptr={ptr} amp={0.3}>
             <Chip text="AF-ON" />
           </Floater>
           {/* stray focus brackets adrift */}

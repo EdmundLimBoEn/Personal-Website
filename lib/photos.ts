@@ -1,4 +1,5 @@
 import manifest from "@/content/photos.json";
+import { descriptions, selections } from "@/content/photography";
 
 export type Photo = {
   src: string;
@@ -6,6 +7,7 @@ export type Photo = {
   height: number;
   blurDataURL: string;
   exif?: string;
+  alt?: string;
 };
 
 export type Album = {
@@ -15,34 +17,41 @@ export type Album = {
   photos: Photo[];
 };
 
+export type AlbumPreview = Omit<Album, "photos"> & {
+  photo: Photo;
+  count: number;
+};
+
+const order = new Map(Object.keys(selections).map((slug, index) => [slug, index]));
+const albums: Album[] = (manifest as { albums: Album[] }).albums
+  .filter((album) => album.photos.length)
+  .map((album) => ({
+    ...album,
+    photos: album.photos.map((photo) => ({
+      ...photo,
+      alt: descriptions[photo.src],
+    })),
+  }))
+  .sort((a, b) => (order.get(a.slug) ?? order.size) - (order.get(b.slug) ?? order.size));
+
 export function getAlbums(): Album[] {
-  return (manifest as { albums: Album[] }).albums;
+  return albums;
 }
 
 export function getAlbum(slug: string): Album | undefined {
   return getAlbums().find((a) => a.slug === slug);
 }
 
-/** First photo overall — used as the hero / OG image when available. */
-export function getHeroPhoto(): { photo: Photo; album: Album } | null {
-  for (const album of getAlbums()) {
-    if (album.photos.length > 0) return { photo: album.photos[0], album };
-  }
-  return null;
-}
-
-/** A flat strip of recent photos for the home page. */
-export function getStripPhotos(limit = 8): { photo: Photo; album: Album }[] {
-  const out: { photo: Photo; album: Album }[] = [];
-  for (const album of getAlbums()) {
-    for (const photo of album.photos) {
-      out.push({ photo, album });
-      if (out.length >= limit) return out;
-    }
-  }
-  return out;
-}
-
-export function totalPhotoCount(): number {
-  return getAlbums().reduce((n, a) => n + a.photos.length, 0);
+export function getPreviews(kind: "print" | "cover"): AlbumPreview[] {
+  return getAlbums().map(({ slug, title, year, photos }) => {
+    const pick = selections[slug]?.[kind];
+    const photo = photos.find((p) => p.src === `/photos/${slug}/${pick}.webp`) ?? photos[0];
+    return {
+      slug,
+      title: year && title.endsWith(` ${year}`) ? title.slice(0, -year.length - 1) : title,
+      year,
+      photo,
+      count: photos.length,
+    };
+  });
 }
