@@ -1,90 +1,91 @@
 "use client";
 
-import { useMotionOK } from "./useMotionOK";
 import { useEffect, useRef } from "react";
+import { useHeroMotion } from "./HeroMotion";
 import { useMotionMode } from "./MotionMode";
 
-/**
- * Splits text into per-letter spans that idle-bob in zero-G and get
- * repelled by the pointer, springing back home. Decorative — callers keep
- * the accessible text via aria-label on the parent heading.
- */
-export default function FloatingLetters({
-  text,
-  className = "",
-}: {
-  text: string;
-  className?: string;
-}) {
+export default function FloatingLetters({ text, className = "" }: { text: string; className?: string }) {
+  const { active } = useHeroMotion();
   const { full } = useMotionMode();
-  const ok = useMotionOK();
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const root = ref.current;
-    if (!root || !full) return;
-    if (!ok || !window.matchMedia("(pointer: fine)").matches) return;
+    if (!root || !active || !window.matchMedia("(pointer: fine)").matches) return;
+    const letters = Array.from(root.children, el => ({
+      el: el as HTMLElement, x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0,
+    }));
+    let frame = 0;
+    let last = 0;
 
-    const letters = Array.from(root.children) as HTMLElement[];
-    const n = letters.length;
-    const x = new Float32Array(n);
-    const y = new Float32Array(n);
-    const vx = new Float32Array(n);
-    const vy = new Float32Array(n);
-    let px = -9999;
-    let py = -9999;
-    let raf = 0;
+    function tick(time: number) {
+      const dt = Math.min((time - last) / 1000, 1 / 30);
+      last = time;
+      const drag = Math.exp(-10 * dt);
+      let moving = full;
+      letters.forEach((letter, i) => {
+        const tx = letter.tx + (full ? Math.sin(time * 0.0011 + i * 1.7) * 2.5 : 0);
+        const ty = letter.ty + (full ? Math.cos(time * 0.0009 + i * 2.3) * 3.5 : 0);
+        letter.vx = (letter.vx + (tx - letter.x) * 220 * dt) * drag;
+        letter.vy = (letter.vy + (ty - letter.y) * 220 * dt) * drag;
+        letter.x += letter.vx * dt;
+        letter.y += letter.vy * dt;
+        moving ||= Math.abs(tx - letter.x) + Math.abs(ty - letter.y) > 0.05 ||
+          Math.abs(letter.vx) + Math.abs(letter.vy) > 0.3;
+        letter.el.style.transform = `translate3d(${letter.x.toFixed(2)}px, ${letter.y.toFixed(2)}px, 0)`;
+      });
+      frame = moving ? requestAnimationFrame(tick) : 0;
+    }
 
-    const onMove = (e: PointerEvent) => {
-      px = e.clientX;
-      py = e.clientY;
-    };
-
-    const RADIUS = 170;
-    const loop = (t: number) => {
-      for (let i = 0; i < n; i++) {
-        const r = letters[i].getBoundingClientRect();
-        const cx = r.left + r.width / 2;
-        const cy = r.top + r.height / 2;
-        // home target = gentle idle bob
-        let txp = Math.sin(t * 0.0011 + i * 1.7) * 2.5;
-        let typ = Math.cos(t * 0.0009 + i * 2.3) * 3.5;
-        // pointer repulsion
-        const dx = cx - px;
-        const dy = cy - py;
-        const d = Math.hypot(dx, dy);
-        if (d < RADIUS && d > 0.01) {
-          const f = ((RADIUS - d) / RADIUS) * 34;
-          txp += (dx / d) * f;
-          typ += (dy / d) * f;
-        }
-        // critically-damped-ish spring toward target
-        vx[i] += (txp - x[i]) * 0.045;
-        vy[i] += (typ - y[i]) * 0.045;
-        vx[i] *= 0.86;
-        vy[i] *= 0.86;
-        x[i] += vx[i];
-        y[i] += vy[i];
-        letters[i].style.transform = `translate3d(${x[i].toFixed(2)}px, ${y[i].toFixed(2)}px, 0)`;
+    function wake() {
+      if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
       }
-      raf = requestAnimationFrame(loop);
+    }
+
+    function reset() {
+      for (const letter of letters) letter.tx = letter.ty = 0;
+      wake();
+    }
+
+    const move = (event: PointerEvent) => {
+      const bounds = root.getBoundingClientRect();
+      const radius = bounds.height * 1.15;
+      const x = event.clientX - bounds.left;
+      const y = event.clientY - bounds.top;
+      if (x < -radius || x > bounds.width + radius || y < -radius || y > bounds.height + radius) {
+        if (letters.some(l => l.tx || l.ty)) reset();
+        return;
+      }
+      for (const letter of letters) {
+        const dx = letter.el.offsetLeft + letter.el.offsetWidth / 2 - x;
+        const dy = bounds.height / 2 - y;
+        const d = Math.hypot(dx, dy);
+        const offset = (full ? 0.23 : 0.095) * Math.max(0, radius - d) / Math.max(8, d);
+        letter.tx = dx * offset;
+        letter.ty = dy * offset;
+      }
+      wake();
     };
 
-    window.addEventListener("pointermove", onMove, { passive: true });
-    raf = requestAnimationFrame(loop);
+    if (full) wake();
+    window.addEventListener("pointermove", move, { passive: true });
+    document.documentElement.addEventListener("pointerleave", reset);
+    window.addEventListener("blur", reset);
     return () => {
-      window.removeEventListener("pointermove", onMove);
-      cancelAnimationFrame(raf);
-      for (const l of letters) l.style.transform = "";
+      window.removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("pointerleave", reset);
+      window.removeEventListener("blur", reset);
+      cancelAnimationFrame(frame);
+      for (const { el } of letters) el.style.transform = "";
     };
-  }, [full, ok]);
+  }, [active, full]);
 
   return (
-    <span ref={ref} className={className} aria-hidden="true">
+    <span ref={ref} className={`relative inline-block ${className}`} aria-hidden="true">
       {text.split("").map((ch, i) => (
-        <span key={i} className="inline-block will-change-transform">
-          {ch === " " ? " " : ch}
-        </span>
+        <span key={i} className="inline-block">{ch === " " ? " " : ch}</span>
       ))}
     </span>
   );

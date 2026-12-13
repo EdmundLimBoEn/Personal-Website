@@ -2,16 +2,26 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { AlbumPreview } from "@/lib/photos";
 import { Arrow, Curl } from "./Marks";
+import { useHeroMotion } from "./motion/HeroMotion";
 import useSwipe from "./useSwipe";
 import styles from "./PhotoDeck.module.css";
 
 export default function PhotoDeck({ prints }: { prints: AlbumPreview[] }) {
+  const { active } = useHeroMotion();
   const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>();
   const count = prints.length;
-  const step = (direction: 1 | -1) => setIndex((i) => (i + count + direction) % count);
+  useEffect(() => {
+    if (!active) setDirection(undefined);
+  }, [active]);
+
+  function step(delta: 1 | -1) {
+    if (active) setDirection(delta);
+    setIndex((i) => (i + count + delta) % count);
+  }
   const swipe = useSwipe(step, true);
   if (!count) return null;
 
@@ -25,12 +35,17 @@ export default function PhotoDeck({ prints }: { prints: AlbumPreview[] }) {
       aria-roledescription="carousel"
       aria-label="Featured albums"
       onKeyDown={(event) => {
-        if (event.key === "ArrowRight") step(1);
-        if (event.key === "ArrowLeft") step(-1);
+        if (count < 2 || (event.key !== "ArrowRight" && event.key !== "ArrowLeft")) return;
+        event.preventDefault();
+        step(event.key === "ArrowRight" ? 1 : -1);
       }}
     >
       <Link
         className={styles.stack}
+        data-flip={direction}
+        data-cursor={count > 1 ? "drag" : "photo"}
+        onAnimationEnd={() => setDirection(undefined)}
+        onPointerDownCapture={() => setDirection(undefined)}
         href={`/photos/${current.slug}?from=home`}
         aria-label={`Open ${current.title}${current.year ? `, ${current.year}` : ""} album`}
         draggable={false}
@@ -61,7 +76,7 @@ export default function PhotoDeck({ prints }: { prints: AlbumPreview[] }) {
       </Link>
 
       {count > 1 && (
-        <div className={styles.controls}>
+        <div className={styles.controls} data-quiet>
           <button type="button" className="circle" aria-label="Previous album" onClick={() => step(-1)}>
             <Arrow direction="left" />
           </button>

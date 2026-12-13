@@ -13,6 +13,27 @@
 
 .intro > div { position: relative; z-index: 6; }
 
+.location {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: fit-content;
+}
+
+.location button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-block: -9px;
+  color: var(--dim);
+  border-radius: 50%;
+}
+
+.location button:hover { color: var(--accent); }
+.location button svg { width: 23px; }
+.intro .links { width: fit-content; }
+
 .name {
   font-size: clamp(5.4rem, 10.1vw, 9.45rem);
   font-weight: 670;

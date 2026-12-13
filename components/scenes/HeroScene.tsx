@@ -17,9 +17,9 @@ function usePointerWorld() {
     if (typeof window === "undefined") return;
     const onMove = (e: PointerEvent) => {
       const { viewport, size } = vp.current;
-      const ndcX = (e.clientX / size.width) * 2 - 1;
-      const ndcY = -(e.clientY / size.height) * 2 + 1;
-      ptr.current.set((ndcX * viewport.width) / 2, (ndcY * viewport.height) / 2, 0);
+      const ndcX = ((e.clientX - size.left) / size.width) * 2 - 1;
+      const ndcY = -((e.clientY - size.top) / size.height) * 2 + 1;
+      ptr.current.set((ndcX * viewport.width) / 2, (ndcY * viewport.height) / 2 - window.scrollY * 0.0012, 0);
     };
     const onLeave = (e: PointerEvent) => {
       if (!e.relatedTarget) ptr.current.set(9999, 9999, 0);
@@ -87,7 +87,7 @@ function Floater({
   const phase = useMemo(() => Math.random() * 100, []);
   const tmp = useMemo(() => new THREE.Vector2(), []);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const g = ref.current;
     if (!g) return;
     const t = state.clock.elapsedTime + phase;
@@ -104,10 +104,11 @@ function Floater({
       ty += (dy / d) * f;
     }
 
-    tmp.set(tx - g.position.x, ty - g.position.y).multiplyScalar(0.035);
-    vel.current.add(tmp).multiplyScalar(0.9);
-    g.position.x += vel.current.x;
-    g.position.y += vel.current.y;
+    const frames = Math.min(2, delta * 60);
+    tmp.set(tx - g.position.x, ty - g.position.y).multiplyScalar(0.035 * frames);
+    vel.current.add(tmp).multiplyScalar(0.9 ** frames);
+    g.position.x += vel.current.x * frames;
+    g.position.y += vel.current.y * frames;
     g.rotation.z = Math.sin(t * 0.4) * 0.07;
   });
 
@@ -151,69 +152,6 @@ function BracketCorner({ flip = [1, 1] }: { flip?: [number, number] }) {
   );
 }
 
-/* ---------- particle drift ---------- */
-
-function Particles({ ptr, count = 70 }: { ptr: React.RefObject<THREE.Vector3>; count?: number }) {
-  const mesh = useRef<THREE.InstancedMesh>(null);
-  const { viewport } = useThree();
-  const dummy = useMemo(() => new THREE.Object3D(), []);
-  const data = useMemo(() => {
-    const pos = new Float32Array(count * 2);
-    const vel = new Float32Array(count * 2);
-    const scl = new Float32Array(count);
-    for (let i = 0; i < count; i++) {
-      pos[i * 2] = (Math.random() - 0.5) * viewport.width;
-      pos[i * 2 + 1] = (Math.random() - 0.5) * viewport.height;
-      vel[i * 2] = (Math.random() - 0.5) * 0.004;
-      vel[i * 2 + 1] = Math.random() * 0.004 + 0.001; // antigravity: drift upward
-      scl[i] = Math.random() * 0.7 + 0.3;
-    }
-    return { pos, vel, scl };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [count]);
-
-  useFrame(() => {
-    const m = mesh.current;
-    if (!m) return;
-    const hw = viewport.width / 2 + 0.5;
-    const hh = viewport.height / 2 + 0.5;
-    const { pos, vel, scl } = data;
-    for (let i = 0; i < count; i++) {
-      let x = pos[i * 2];
-      let y = pos[i * 2 + 1];
-      const dx = x - ptr.current.x;
-      const dy = y - ptr.current.y;
-      const d = Math.hypot(dx, dy);
-      if (d < 1.6 && d > 1e-4) {
-        const f = ((1.6 - d) / 1.6) * 0.05;
-        vel[i * 2] += (dx / d) * f;
-        vel[i * 2 + 1] += (dy / d) * f;
-      }
-      vel[i * 2] *= 0.985;
-      vel[i * 2 + 1] = vel[i * 2 + 1] * 0.985 + 0.00006;
-      x += vel[i * 2];
-      y += vel[i * 2 + 1];
-      if (y > hh) y = -hh;
-      if (x > hw) x = -hw;
-      if (x < -hw) x = hw;
-      pos[i * 2] = x;
-      pos[i * 2 + 1] = y;
-      dummy.position.set(x, y, -0.5);
-      dummy.scale.setScalar(scl[i]);
-      dummy.updateMatrix();
-      m.setMatrixAt(i, dummy.matrix);
-    }
-    m.instanceMatrix.needsUpdate = true;
-  });
-
-  return (
-    <instancedMesh ref={mesh} args={[undefined, undefined, count]} frustumCulled={false}>
-      <circleGeometry args={[0.012, 6]} />
-      <meshBasicMaterial color="#244ee8" transparent opacity={0.34} depthWrite={false} />
-    </instancedMesh>
-  );
-}
-
 /* ---------- scene ---------- */
 
 function Scene({ full }: { full: boolean }) {
@@ -230,7 +168,6 @@ function Scene({ full }: { full: boolean }) {
 
   return (
     <group ref={root}>
-      <Particles ptr={ptr} count={full ? 70 : 90} />
       {full && (
         <>
           <Floater home={[w * 0.48, h * 0.85, 0]} ptr={ptr}>
@@ -267,7 +204,7 @@ export default function HeroScene({ full = false }: { full?: boolean }) {
       className="!absolute !inset-0"
       dpr={[1, 1.75]}
       camera={{ position: [0, 0, 8], fov: 38 }}
-      gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
+      gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}
       style={{ pointerEvents: "none" }}
     >
       <Scene full={full} />

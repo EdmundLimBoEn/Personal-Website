@@ -35,27 +35,10 @@ function useSceneEnabled() {
   return ok && full && supported;
 }
 
-/** The optional WebGL layer unmounts once scrolled past. */
+/** Only the extra viewfinder markings need WebGL. */
 export function LazyHeroScene() {
   const enabled = useSceneEnabled();
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), {
-      rootMargin: "20% 0px",
-    });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  return (
-    <div ref={ref} className="pointer-events-none absolute inset-0 z-[5]" aria-hidden="true">
-      {enabled && visible && <HeroScene full />}
-    </div>
-  );
+  return enabled && <HeroScene full />;
 }
 
 /** Physics photo-pile section; full-FX mode only, loads when scrolled near. */

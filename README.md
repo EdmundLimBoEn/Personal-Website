@@ -3,8 +3,10 @@
 Edmund Lim’s photography and development portfolio.
 
 The homepage pairs a stack of prints with selected albums and projects. Visitors
-can browse by album or open all photos in one gallery. The footer’s Extra effects
-switch enables the interactive darkroom on supported devices. Pages are generated
+can browse by album or open all photos in one gallery. A 2D particle field reacts
+to taps and pointer movement. The pause button by the clock and the system’s
+reduced motion setting both stop the homepage animations. The footer’s Extra
+effects switch enables the interactive darkroom on supported devices. Pages are generated
 at build time, with no database or CMS.
 
 Next.js (App Router) · TypeScript · Tailwind 4 · Bun · Vercel

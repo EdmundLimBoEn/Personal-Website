@@ -19,8 +19,9 @@ export default function PrivacyPage() {
 
       <h2>Cookies and preferences</h2>
       <p>
-        This site sets <strong>no cookies</strong>. Your browser remembers whether you
-        switched on Extra effects using local storage. That setting stays on your device.
+        This site sets <strong>no cookies</strong>. Your browser uses local storage to
+        remember whether you paused the homepage animation or switched on Extra effects.
+        Both preferences stay on your device.
       </p>
 
       <h2>Analytics</h2>

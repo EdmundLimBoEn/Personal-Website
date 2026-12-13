@@ -34,10 +34,14 @@ export default function AccessibilityPage() {
 
       <h2>Motion and interaction</h2>
       <p>
-        The <strong>Extra effects</strong> switch in the footer turns on a custom cursor
-        and interactive 3D scenes on supported devices. These effects are off by default
-        and respect your device’s reduced motion setting. You can reach every album
-        through the Photos link without dragging anything.
+        Use the pause button next to the Singapore clock to stop the drifting dots,
+        moving letters and print animations. The site remembers your choice.
+        You can reach every album through the Photos link without dragging anything.
+      </p>
+      <p>
+        The <strong>Extra effects</strong> switch in the footer adds a custom cursor
+        and an interactive darkroom on supported devices. Your device’s reduced
+        motion setting turns off both the homepage animations and extra effects.
       </p>
 
       <h2>Report an issue</h2>

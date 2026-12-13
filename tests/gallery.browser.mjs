@@ -9,7 +9,7 @@ let server;
 const baseURL = process.env.TEST_BASE_URL || 'http://127.0.0.1:3187';
 before(async () => {
   if (!process.env.TEST_BASE_URL) {
-    server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', '3187'], {
+    server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', '3187'], {
       stdio: 'ignore',
     });
     for (let attempt = 0; ; attempt++) {
@@ -140,13 +140,65 @@ test('live reduced-motion changes stop and restart the cursor and smooth scrolli
   });
 });
 
+test('particles run by default, react to the pointer and pause without disabling the prints', async () => {
+  await withPage({ viewport: { width: 1280, height: 810 }, reducedMotion: 'no-preference' }, async page => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.addInitScript(() => {
+      const getContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+        if (type.startsWith('webgl')) window.triedWebGL = true;
+        return getContext.call(this, type, ...args);
+      };
+    });
+    await page.goto('/');
+    const hero = page.locator('section[aria-labelledby="name"]');
+    const field = hero.locator('canvas');
+    const deck = page.getByRole('group', { name: 'Featured albums' });
+    const playing = () => page.waitForFunction(() => {
+      const canvas = document.querySelector('section[data-playing="true"] canvas');
+      return canvas && canvas.width >= innerWidth &&
+        canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(v => v !== 0);
+    });
+    await playing();
+    assert.equal(await field.count(), 1);
+    assert.equal(await page.evaluate(() => !!window.triedWebGL), false);
+    const initial = await field.evaluate(c => c.toDataURL());
+    await page.mouse.move(210, 302);
+    await page.waitForFunction(() => [...document.querySelectorAll('h1 span span')]
+      .some(el => Math.abs(new DOMMatrix(getComputedStyle(el).transform).m41) > 1));
+    assert.notEqual(await field.evaluate(c => c.toDataURL()), initial);
+    await page.getByRole('button', { name: 'Pause homepage animation' }).click();
+    assert.equal(await field.count(), 0);
+    const first = await deck.getByRole('link').getAttribute('href');
+    await deck.getByRole('button', { name: 'Next album' }).click();
+    assert.notEqual(await deck.getByRole('link').getAttribute('href'), first);
+    assert.equal(await deck.locator('[data-depth="0"]').evaluate(el => el.getAnimations().length), 0);
+    await page.reload();
+    await page.getByRole('button', { name: 'Play homepage animation' }).waitFor();
+    assert.equal(await field.count(), 0);
+    await page.getByRole('button', { name: 'Play homepage animation' }).click();
+    await playing();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await field.waitFor({ state: 'detached' });
+    assert.equal(await hero.getByRole('button', { name: /homepage animation/ }).count(), 0);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await playing();
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await field.waitFor({ state: 'detached' });
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await playing();
+    assert.deepEqual(errors, []);
+  });
+});
+
 test('the homepage stays usable without the optional 3D effects and the photo stack wraps', async () => {
   await withPage({ viewport: { width: 1366, height: 768 } }, async page => {
     await page.goto('/');
     const deck = page.getByRole('group', { name: 'Featured albums' });
     const photo = deck.getByRole('link');
     await page.waitForFunction(() => document.querySelector('time')?.textContent.includes(':'));
-    assert.equal(await page.locator('canvas, .vf-cursor, html.lenis').count(), 0);
+    assert.equal(await page.locator('.vf-cursor, html.lenis').count(), 0);
     const firstAlbum = await photo.getAttribute('href');
     await deck.getByRole('button', { name: 'Previous album' }).click();
     assert.notEqual(await photo.getAttribute('href'), firstAlbum);
@@ -208,12 +260,43 @@ async function swipeLeft(page, locator) {
   }
 }
 
+test('a touch swipe springs to the next print and the pause control works with storage blocked', async () => {
+  await withPage({ hasTouch: true, isMobile: true, reducedMotion: 'no-preference', viewport: { width: 390, height: 844 } }, async page => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {
+        get() { throw new DOMException('Storage disabled', 'SecurityError'); },
+      });
+      window.landings = 0;
+      document.addEventListener('animationstart', event => {
+        if (event.target.matches('[data-depth="0"]')) window.landings++;
+      });
+    });
+    await page.goto('/');
+    const photo = page.getByRole('group', { name: 'Featured albums' }).getByRole('link');
+    await page.locator('canvas').waitFor();
+    const first = await photo.getAttribute('href');
+    await swipeLeft(page, photo);
+    await page.waitForFunction(() => window.landings === 1);
+    assert.notEqual(await photo.getAttribute('href'), first);
+    await page.getByRole('button', { name: 'Pause homepage animation' }).tap();
+    await page.locator('canvas').waitFor({ state: 'detached' });
+    await page.getByRole('button', { name: 'Play homepage animation' }).tap();
+    await page.locator('canvas').waitFor();
+    assert.equal(await photo.locator('[data-depth="0"]').evaluate(el =>
+      el.getAnimations().filter(animation => animation instanceof CSSAnimation).length
+    ), 0);
+    await photo.tap();
+    await page.waitForURL(/\/photos\/.+\?from=home/);
+  });
+});
+
 test('mobile swipes work on prints and the full gallery, including with reduced motion', async () => {
   await withPage({ reducedMotion: 'reduce', hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } }, async page => {
     await page.goto('/');
     const photo = page.getByRole('group', { name: 'Featured albums' }).getByRole('link');
     await page.waitForFunction(() => document.querySelector('time')?.textContent.includes(':'));
     const before = await photo.getAttribute('href');
+    assert.equal(await page.locator('canvas').count(), 0);
     await swipeLeft(page, photo);
     await page.waitForFunction(href => document.querySelector('[aria-roledescription="carousel"] a')?.getAttribute('href') !== href, before);
     assert.equal(new URL(page.url()).pathname, '/');
@@ -290,6 +373,7 @@ test('opting into effects on a device without WebGL leaves the print stack usabl
     const href = await deck.getByRole('link').getAttribute('href');
     await deck.getByRole('button', { name: 'Next album' }).click();
     assert.notEqual(await deck.getByRole('link').getAttribute('href'), href);
-    assert.equal(await page.locator('canvas').count(), 0);
+    assert.equal(await page.locator('canvas').count(), 1);
+    assert.equal(await page.locator('canvas').evaluate(el => !!el.getContext('2d')), true);
   });
 });

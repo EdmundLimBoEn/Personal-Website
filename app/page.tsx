@@ -7,7 +7,8 @@ import { Arrow, CameraSketch, ProjectSketch } from "@/components/Marks";
 import LocalTime from "@/components/LocalTime";
 import PhotoDeck from "@/components/PhotoDeck";
 import AlbumCard from "@/components/AlbumCard";
-import { LazyHeroScene, LazyPhotoPile } from "@/components/motion/LazyScene";
+import { LazyPhotoPile } from "@/components/motion/LazyScene";
+import { HeroMotion, HeroPause } from "@/components/motion/HeroMotion";
 import FloatingLetters from "@/components/motion/FloatingLetters";
 import Magnetic from "@/components/motion/Magnetic";
 import styles from "./page.module.css";
@@ -15,21 +16,23 @@ import styles from "./page.module.css";
 function Hero() {
   const prints = getPreviews("print");
   return (
-    <section className={styles.hero} aria-labelledby="name">
-      <LazyHeroScene />
+    <HeroMotion className={styles.hero}>
       <div className={`wrap ${styles.intro}`}>
         <div>
-          <LocalTime />
+          <div className={styles.location} data-quiet>
+            <LocalTime />
+            <HeroPause />
+          </div>
           <h1 id="name" aria-label="Edmund Lim" className={styles.name}>
             <FloatingLetters text="Edmund" />
             <br />
             <FloatingLetters text="Lim" /><span className="text-accent" aria-hidden="true">.</span>
             <CameraSketch />
           </h1>
-          <p className={styles.lede}>
+          <p className={styles.lede} data-quiet>
             I’m a student photographer and developer. I shoot school events and build small tools.
           </p>
-          <div className={styles.links}>
+          <div className={styles.links} data-quiet>
             {prints.length > 0 && (
               <Magnetic strength={0.12}>
                 <Link className="button primary" href="/photos">
@@ -44,7 +47,7 @@ function Hero() {
         </div>
         <PhotoDeck prints={prints} />
       </div>
-    </section>
+    </HeroMotion>
   );
 }
 
