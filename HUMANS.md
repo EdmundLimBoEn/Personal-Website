@@ -2,10 +2,7 @@
 
 ## Portfolio redesign
 
-- [ ] Review the desktop and mobile layouts, projects and 44 photos before
-  publishing. The draft treats “1” as A1, the Pontianak riverboat sunset.
-  Twelve Bangkok photos use 756-pixel Lightroom previews and may look soft
-  in the full-screen viewer.
+- [x] Approved the redesign and 44 photos for publication on 13 December 2026.
 
 ## Site audit follow-ups
 
