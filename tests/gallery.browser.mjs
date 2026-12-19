@@ -93,6 +93,26 @@ test('opt-in motion desktop gallery restores native modal cursors', async () => 
   });
 });
 
+test('lazy gallery photos use smaller files in narrow slots without losing resolution', async () => {
+  await withPage({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' }, async page => {
+    await page.goto('/photos/football');
+    const samples = await page.locator('main button img[loading="lazy"]').evaluateAll(async images => {
+      const sizes = [];
+      for (const image of images) {
+        image.scrollIntoView({ block: 'center', behavior: 'instant' });
+        await image.decode();
+        const bitmap = await createImageBitmap(image);
+        sizes.push({ slot: image.clientWidth, pixels: bitmap.width });
+        bitmap.close();
+      }
+      return sizes.sort((a, b) => a.slot - b.slot);
+    });
+    assert.ok(samples.length >= 2);
+    assert.ok(samples.every(({ slot, pixels }) => slot > 0 && pixels >= slot));
+    assert.ok(samples[0].pixels < samples.at(-1).pixels);
+  });
+});
+
 test('gallery contains focus, blocks background focus, navigates and restores the opener', async () => {
   await withPage({ reducedMotion: 'reduce' }, async page => {
     await page.goto('/photos/football');

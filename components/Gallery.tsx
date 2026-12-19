@@ -19,6 +19,7 @@ export default function Gallery({
   const [open, setOpen] = useState<number | null>(null);
   const isOpen = open !== null;
   const single = photos.length === 1;
+  const sizes = single ? "90vw" : "(min-width: 1024px) 46vw, (min-width: 640px) 60vw, 90vw";
 
   const step = useCallback(
     (dir: 1 | -1) => {
@@ -70,7 +71,7 @@ export default function Gallery({
               height={photo.height}
               placeholder="blur"
               blurDataURL={photo.blurDataURL}
-              sizes={single ? "90vw" : "(min-width: 1024px) 46vw, (min-width: 640px) 60vw, 90vw"}
+              sizes={i === 0 ? sizes : `auto, ${sizes}`}
               loading={i === 0 ? "eager" : "lazy"}
             />
           </button>
