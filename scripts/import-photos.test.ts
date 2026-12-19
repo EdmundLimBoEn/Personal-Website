@@ -66,6 +66,19 @@ test("missing originals preserve the catalogue and images", () => fixture(async 
   await unchanged(root);
 }));
 
+for (const [label, files] of [
+  ["an empty source", []],
+  ["only refused albums", ["Close Ups/private.png"]],
+  ["only ineligible files", ["pick.jpg", "Album/.hidden.png", "Album/notes.txt", "Album/Raw/pick.jpg"]],
+] as const) {
+  test(`ordinary import preserves the catalogue with ${label}`, () => fixture(async (root) => {
+    await mkdir(path.join(root, "photos-src"));
+    await originals(root, [...files], true);
+    await assert.rejects(importPhotos(root), /No eligible photos/);
+    await unchanged(root);
+  }));
+}
+
 test("a failed conversion after a valid image leaves all published output intact", () => fixture(async (root) => {
   await originals(root, ["Album/a.png"], true);
   await originals(root, ["Album/z.png"]);
@@ -117,12 +130,13 @@ test("CLI failures exit nonzero and preserve previous output", () => fixture(asy
   await cp(path.join(import.meta.dirname, "photo-publication.ts"), path.join(root, "scripts/photo-publication.ts"));
   await cp(path.join(import.meta.dirname, "photo-diagnostics.ts"), path.join(root, "scripts/photo-diagnostics.ts"));
   await symlink(path.resolve(import.meta.dirname, "../node_modules"), path.join(root, "node_modules"));
-  for (const corrupt of [false, true]) {
-    if (corrupt) await originals(root, ["Album/broken.png"]);
+  for (const source of ["missing", "empty", "corrupt"]) {
+    if (source === "empty") await mkdir(path.join(root, "photos-src", "Album"), { recursive: true });
+    if (source === "corrupt") await originals(root, ["Album/broken.png"]);
     const result = spawnSync(process.execPath, [path.join(root, "scripts/import-photos.ts")], { encoding: "utf8" });
     assert.equal(result.status, 1);
     assert.match(result.stderr, /Photo import failed/);
-    if (!corrupt) {
+    if (source === "missing") {
       assert.match(result.stderr, /code=ENOENT/);
       assert.match(result.stderr, /syscall=scandir/);
       assert.ok(result.stderr.includes(`path=${path.join(root, "photos-src")}`));

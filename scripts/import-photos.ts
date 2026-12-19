@@ -137,6 +137,9 @@ async function planImport(root: string) {
       });
     plan.push({ title, slug, files });
   }
+  if (!plan.some(({ files }) => files.length > 0)) {
+    throw new Error("No eligible photos found in photos-src. The catalogue is unchanged.");
+  }
   return plan;
 }
 
