@@ -244,6 +244,43 @@ test('dragging a print changes albums without following the link', async () => {
   });
 });
 
+test('a lost pointer releases the print and a different pointer cannot cancel the next drag', async () => {
+  await withPage({ reducedMotion: 'reduce' }, async page => {
+    await page.goto('/');
+    await page.waitForFunction(() => document.querySelector('time')?.textContent.includes(':'));
+    const photo = page.getByRole('group', { name: 'Featured albums' }).getByRole('link');
+    const first = await photo.getAttribute('href');
+    const position = () => photo.locator('[data-depth="0"]').evaluate(el => getComputedStyle(el).transform);
+    const rest = await position();
+    const box = await photo.boundingBox();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 60, y);
+    assert.notEqual(await position(), rest);
+    await photo.evaluate(el => el.addEventListener('pointermove', event => {
+      el.releasePointerCapture(event.pointerId);
+    }, { once: true }));
+    await page.mouse.move(x - 70, y);
+    await page.mouse.move(5, 5);
+    await page.mouse.up();
+    await page.mouse.move(x - 80, y);
+    assert.equal(await position(), rest);
+    assert.equal(await photo.getAttribute('href'), first);
+
+    await page.mouse.down();
+    await photo.dispatchEvent('pointercancel', { pointerType: 'touch', pointerId: 42 });
+    await page.mouse.move(x - 145, y);
+    await page.mouse.up();
+    const next = await photo.getAttribute('href');
+    assert.notEqual(next, first);
+    await photo.click();
+    await page.waitForURL(next);
+  });
+});
+
 async function swipeLeft(page, locator) {
   const box = await locator.boundingBox();
   const session = await page.context().newCDPSession(page);

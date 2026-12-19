@@ -5,6 +5,7 @@ export default function useSwipe(step: (direction: 1 | -1) => void, track = fals
   const dragged = useRef(false);
 
   function reset(event: PointerEvent<HTMLElement>) {
+    if (start.current?.id !== event.pointerId) return;
     start.current = null;
     if (track) {
       event.currentTarget.style.removeProperty("--drag");
@@ -38,6 +39,7 @@ export default function useSwipe(step: (direction: 1 | -1) => void, track = fals
       if (dragged.current && Math.abs(delta) >= 40) step(delta < 0 ? 1 : -1);
     },
     onPointerCancel: reset,
+    onLostPointerCapture: reset,
     onClickCapture(event: React.MouseEvent) {
       if (dragged.current && event.detail) {
         event.preventDefault();
