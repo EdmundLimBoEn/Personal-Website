@@ -43,15 +43,25 @@ test('opt-in motion modal isolates background wheel scrolling and restores scrol
   await withPage({ effects: true, reducedMotion: 'no-preference', hasTouch: false, viewport: { width: 1000, height: 600 } }, async page => {
     await page.goto('/photos/football');
     await page.waitForFunction(() => document.documentElement.classList.contains('lenis'));
-    await page.mouse.move(500, 300);
-    await page.mouse.wheel(0, 200);
-    await page.waitForFunction(() => window.scrollY > 0);
+
+    async function scrollPage() {
+      const before = await page.evaluate(() => window.scrollY);
+      await page.mouse.move(500, 300);
+      // Keep the opener clear of the sticky header on the second pass.
+      await page.mouse.wheel(0, 100);
+      await page.waitForFunction(
+        previous => window.scrollY > previous && !document.documentElement.classList.contains('lenis-scrolling'),
+        before,
+      );
+    }
+
+    await scrollPage();
     const opener = page.getByRole('button', { name: /^Open photo 1 of/ });
     for (const close of ['Escape', 'button']) {
       await opener.click();
       const dialog = page.getByRole('dialog');
       await dialog.waitFor();
-      await page.waitForTimeout(500);
+      await page.waitForFunction(() => document.documentElement.classList.contains('lenis-stopped'));
       const position = await page.evaluate(() => window.scrollY);
       await dialog.locator('img').hover();
       for (const delta of [350, -350]) {
@@ -62,10 +72,7 @@ test('opt-in motion modal isolates background wheel scrolling and restores scrol
       if (close === 'Escape') await page.keyboard.press('Escape');
       else await dialog.getByRole('button', { name: 'Close photo' }).click();
       await dialog.waitFor({ state: 'detached' });
-      const afterClose = await page.evaluate(() => window.scrollY);
-      await page.mouse.move(500, 300);
-      await page.mouse.wheel(0, 200);
-      await page.waitForFunction(previous => window.scrollY > previous, afterClose);
+      await scrollPage();
     }
   });
 });
