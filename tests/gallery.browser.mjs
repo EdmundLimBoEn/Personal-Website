@@ -222,6 +222,40 @@ test('the homepage stays usable without the optional 3D effects and the photo st
   });
 });
 
+test('photo controls leave modified, composing and already handled arrows alone', async () => {
+  await withPage({ reducedMotion: 'reduce' }, async page => {
+    async function checkArrows(control, selection) {
+      await control.focus();
+      const initial = await selection();
+      for (const flag of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey', 'isComposing', 'defaultPrevented']) {
+        const allowed = await control.evaluate((el, flag) => {
+          const event = new KeyboardEvent('keydown', {
+            key: 'ArrowRight', bubbles: true, cancelable: true, [flag]: true,
+          });
+          if (flag === 'defaultPrevented') event.preventDefault();
+          return el.dispatchEvent(event);
+        }, flag);
+        assert.equal(allowed, flag !== 'defaultPrevented', flag);
+        assert.equal(await selection(), initial, flag);
+      }
+      await control.press('ArrowRight');
+      assert.notEqual(await selection(), initial);
+      await control.press('ArrowLeft');
+      assert.equal(await selection(), initial);
+    }
+
+    await page.goto('/');
+    await page.waitForFunction(() => document.querySelector('time')?.textContent.includes(':'));
+    const print = page.getByRole('group', { name: 'Featured albums' }).getByRole('link');
+    await checkArrows(print, () => print.getAttribute('href'));
+
+    await page.goto('/photos/football');
+    await page.getByRole('button', { name: /^Open photo 1 of/ }).click();
+    const dialog = page.getByRole('dialog');
+    await checkArrows(dialog.getByRole('button', { name: 'Close photo' }), () => dialog.locator('img').getAttribute('src'));
+  });
+});
+
 test('dragging a print changes albums without following the link', async () => {
   await withPage({ viewport: { width: 1040, height: 800 } }, async page => {
     await page.goto('/');

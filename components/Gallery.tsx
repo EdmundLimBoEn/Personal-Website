@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { lockSmoothScroll } from "@/components/motion/scrollLock";
 import type { Photo } from "@/lib/photos";
+import { photoArrowStep } from "./photoKeys";
 import useSwipe from "./useSwipe";
 import { Arrow } from "./Marks";
 import styles from "./Gallery.module.css";
@@ -38,8 +39,8 @@ export default function Gallery({
     dialog.showModal();
     const unlockSmoothScroll = lockSmoothScroll();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") step(1);
-      if (e.key === "ArrowLeft") step(-1);
+      const direction = photoArrowStep(e);
+      if (direction) step(direction);
     };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
