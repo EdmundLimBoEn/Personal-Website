@@ -3,7 +3,9 @@
 export function formatPhotoError(error: unknown): string {
   const seen = new Set<unknown>();
   const parts: string[] = [];
-  const field = (value: string) => value.slice(0, 240).replace(/[\x00-\x1f\x7f-\x9f]/g, " ") + (value.length > 240 ? "…" : "");
+  const field = (value: string) =>
+    value.slice(0, 240).replace(/[\p{Control}\p{Line_Separator}\p{Paragraph_Separator}]/gu, " ") +
+    (value.length > 240 ? "…" : "");
   function visit(value: unknown) {
     if (seen.has(value) || seen.size >= 6) return;
     seen.add(value);

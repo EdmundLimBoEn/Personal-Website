@@ -185,6 +185,16 @@ test("rollback cleanup preserves the underlying error as its cause", () => fixtu
   await matching(root, "old");
 }));
 
+test("photo diagnostics keep Unicode paths and nested errors on one line", () => {
+  const cause = Object.assign(new Error("rename\u2028failed"), {
+    code: "EIO", path: "旅行\u2029day-1.jpg", dest: "📷\u0085photo.webp",
+  });
+  const diagnostic = formatPhotoError(new Error("import\r\nfailed", { cause }));
+  assert.equal(diagnostic.split(/[\r\n\u2028\u2029]/u).length, 1);
+  assert.ok(diagnostic.includes("rename failed"));
+  assert.ok(diagnostic.includes("code=EIO path=旅行 day-1.jpg dest=📷 photo.webp"));
+});
+
 test("diagnostics bound large and cyclic error graphs without dumping arbitrary properties", () => {
   const leaf = Object.assign(new Error("failure\n" + "x".repeat(10000)), {
     code: "EIO", syscall: "rename", path: "p".repeat(10000), dest: "d".repeat(10000),
