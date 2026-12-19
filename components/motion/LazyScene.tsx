@@ -2,12 +2,14 @@
 
 import { useMotionOK } from "./useMotionOK";
 import dynamic from "next/dynamic";
+import { catchError } from "next/error";
 import { useEffect, useRef, useState } from "react";
 import { useMotionMode } from "./MotionMode";
 
 // Next 16: ssr:false dynamic imports must live in a client component.
 const HeroScene = dynamic(() => import("../scenes/HeroScene"), { ssr: false });
 const PhotoPile = dynamic(() => import("../scenes/PhotoPile"), { ssr: false });
+const SceneBoundary = catchError(() => null);
 
 export type PrintPhoto = {
   src: string;
@@ -26,9 +28,13 @@ function useSceneEnabled() {
   useEffect(() => {
     if (!ok || !full) return;
     if (webGL === undefined) {
-      const gl = document.createElement("canvas").getContext("webgl2");
-      webGL = !!gl;
-      gl?.getExtension("WEBGL_lose_context")?.loseContext();
+      try {
+        const gl = document.createElement("canvas").getContext("webgl2");
+        gl?.getExtension("WEBGL_lose_context")?.loseContext();
+        webGL = !!gl;
+      } catch {
+        webGL = false;
+      }
     }
     setSupported(webGL);
   }, [ok, full]);
@@ -38,7 +44,7 @@ function useSceneEnabled() {
 /** Only the extra viewfinder markings need WebGL. */
 export function LazyHeroScene() {
   const enabled = useSceneEnabled();
-  return enabled && <HeroScene full />;
+  return enabled && <SceneBoundary><HeroScene full /></SceneBoundary>;
 }
 
 /** Physics photo-pile section; full-FX mode only, loads when scrolled near. */
@@ -64,5 +70,9 @@ export function LazyPhotoPile({ prints }: { prints: PrintPhoto[] }) {
   }, []);
 
   if (prints.length === 0) return null;
-  return <div ref={ref}>{enabled && near && <PhotoPile prints={prints} />}</div>;
+  return (
+    <div ref={ref}>
+      {enabled && near && <SceneBoundary><PhotoPile prints={prints} /></SceneBoundary>}
+    </div>
+  );
 }
