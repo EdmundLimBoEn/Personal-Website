@@ -13,7 +13,12 @@ function scatter(index: number) {
 }
 
 export function animateParticles(root: HTMLElement, canvas: HTMLCanvasElement) {
-  const ctx = canvas.getContext("2d");
+  let ctx: CanvasRenderingContext2D | null;
+  try {
+    ctx = canvas.getContext("2d");
+  } catch {
+    return;
+  }
   if (!ctx) return;
   const accent = getComputedStyle(root).getPropertyValue("--accent").trim();
   const particles: ReturnType<typeof scatter>[] = [];

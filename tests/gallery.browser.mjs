@@ -155,12 +155,7 @@ test('particles run by default, react to the pointer and pause without disabling
     const hero = page.locator('section[aria-labelledby="name"]');
     const field = hero.locator('canvas');
     const deck = page.getByRole('group', { name: 'Featured albums' });
-    const playing = () => page.waitForFunction(() => {
-      const canvas = document.querySelector('section[data-playing="true"] canvas');
-      return canvas && canvas.width >= innerWidth &&
-        canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(v => v !== 0);
-    });
-    await playing();
+    await waitForParticles(page);
     assert.equal(await field.count(), 1);
     assert.equal(await page.evaluate(() => !!window.triedWebGL), false);
     const initial = await field.evaluate(c => c.toDataURL());
@@ -178,16 +173,51 @@ test('particles run by default, react to the pointer and pause without disabling
     await page.getByRole('button', { name: 'Play homepage animation' }).waitFor();
     assert.equal(await field.count(), 0);
     await page.getByRole('button', { name: 'Play homepage animation' }).click();
-    await playing();
+    await waitForParticles(page);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await field.waitFor({ state: 'detached' });
     assert.equal(await hero.getByRole('button', { name: /homepage animation/ }).count(), 0);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await playing();
+    await waitForParticles(page);
     await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
     await field.waitFor({ state: 'detached' });
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-    await playing();
+    await waitForParticles(page);
+    assert.deepEqual(errors, []);
+  });
+});
+
+function waitForParticles(page) {
+  return page.waitForFunction(() => {
+    const canvas = document.querySelector('section[data-playing="true"] canvas');
+    return canvas && canvas.width >= innerWidth &&
+      canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(v => v !== 0);
+  });
+}
+
+test('the print stack survives a failed particle canvas and playback can recover', async () => {
+  await withPage({ reducedMotion: 'no-preference' }, async page => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.addInitScript(() => {
+      const getContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+        if (type === '2d' && this.closest('section[aria-labelledby="name"]') && !window.canvasFailed) {
+          window.canvasFailed = true;
+          throw new DOMException('Drawing disabled', 'InvalidStateError');
+        }
+        return getContext.call(this, type, ...args);
+      };
+    });
+    await page.goto('/');
+    await page.waitForFunction(() => window.canvasFailed);
+    const deck = page.getByRole('group', { name: 'Featured albums' });
+    const first = await deck.getByRole('link').getAttribute('href');
+    await deck.getByRole('button', { name: 'Next album' }).click();
+    assert.notEqual(await deck.getByRole('link').getAttribute('href'), first);
+    await page.getByRole('button', { name: 'Pause homepage animation' }).click();
+    await page.getByRole('button', { name: 'Play homepage animation' }).click();
+    await waitForParticles(page);
     assert.deepEqual(errors, []);
   });
 });
