@@ -140,6 +140,47 @@ test('live reduced-motion changes stop and restart the cursor and smooth scrolli
   });
 });
 
+test('Darkroom stops drawing offscreen and resumes when it returns', async t => {
+  await withPage({ effects: true, reducedMotion: 'no-preference', viewport: { width: 900, height: 610 } }, async page => {
+    if (!await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))) {
+      return t.skip('Measuring the Darkroom renderer requires WebGL2');
+    }
+    await page.addInitScript(() => {
+      localStorage.setItem('hero-paused', '1');
+      const draw = WebGL2RenderingContext.prototype.drawElements;
+      WebGL2RenderingContext.prototype.drawElements = function (...args) {
+        this.canvas.draws = (this.canvas.draws ?? 0) + 1;
+        return draw.apply(this, args);
+      };
+    });
+    await page.goto('/');
+    const center = locator => locator.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await center(page.locator('#photography'));
+    const gravity = page.getByRole('button', { name: 'Gravity' });
+    const canvas = page.locator('section').filter({ has: gravity }).locator('canvas');
+    await center(canvas);
+    await page.waitForFunction(() => document.querySelector('main canvas')?.draws > 0);
+    await gravity.click();
+    assert.equal(await gravity.getAttribute('aria-pressed'), 'false');
+
+    const draws = () => canvas.evaluate(async el => {
+      const before = el.draws;
+      for (let i = 0; i < 8; i++) await new Promise(requestAnimationFrame);
+      return el.draws - before;
+    });
+    assert.ok(await draws() > 0);
+    await center(page.locator('footer'));
+    assert.ok(await canvas.evaluate(el => el.getBoundingClientRect().bottom < -innerHeight * 0.15));
+    await draws(); // Let the intersection observer deliver the visibility change.
+    assert.equal(await draws(), 0);
+    await center(canvas);
+    await page.waitForFunction(previous => document.querySelector('main canvas')?.draws > previous,
+      await canvas.evaluate(el => el.draws));
+    assert.ok(await draws() > 0);
+    assert.equal(await gravity.getAttribute('aria-pressed'), 'false');
+  });
+});
+
 test('particles run by default, react to the pointer and pause without disabling the prints', async () => {
   await withPage({ viewport: { width: 1280, height: 810 }, reducedMotion: 'no-preference' }, async page => {
     const errors = [];
