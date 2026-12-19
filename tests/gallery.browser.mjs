@@ -355,25 +355,52 @@ test('album links, covers and share metadata follow the same order without JavaS
   });
 });
 
-test('opting into effects on a device without WebGL leaves the print stack usable', async () => {
-  await withPage({ effects: true, reducedMotion: 'no-preference' }, async page => {
-    await page.addInitScript(() => {
-      const original = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
-        if (type === 'webgl2') {
+for (const failure of ['missing context', 'blocked context', 'broken extension']) {
+  test(`the print stack stays usable after a WebGL check fails (${failure})`, async () => {
+    await withPage({ effects: true, reducedMotion: 'no-preference' }, async page => {
+      await page.addInitScript(mode => {
+        const original = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+          if (type !== 'webgl2') return original.call(this, type, ...args);
           window.triedWebGL = true;
+          if (mode === 'blocked context') throw new DOMException('3D disabled', 'NotSupportedError');
+          if (mode === 'broken extension') return { getExtension() { throw new Error('Context lost'); } };
           return null;
-        }
-        return original.call(this, type, ...args);
-      };
+        };
+      }, failure);
+      await page.goto('/');
+      await page.waitForFunction(() => window.triedWebGL);
+      const deck = page.getByRole('group', { name: 'Featured albums' });
+      assert.ok(await deck.isVisible());
+      const href = await deck.getByRole('link').getAttribute('href');
+      await deck.getByRole('button', { name: 'Next album' }).click();
+      assert.notEqual(await deck.getByRole('link').getAttribute('href'), href);
+      assert.equal(await page.locator('canvas').count(), 1);
+      assert.equal(await page.locator('canvas').evaluate(el => !!el.getContext('2d')), true);
     });
+  });
+}
+
+test('a failed Darkroom texture leaves navigation and albums usable', async t => {
+  await withPage({ effects: true, reducedMotion: 'no-preference' }, async page => {
+    if (!await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))) {
+      return t.skip('Rendering a Darkroom texture requires WebGL2');
+    }
+    await page.addInitScript(() => localStorage.setItem('hero-paused', '1'));
+    const gravity = page.getByRole('button', { name: 'Gravity' });
+    const texture = '**/_next/image?**&w=828&q=75';
+    await page.route(texture, route => route.fulfill({ status: 503 }), { times: 1 });
+    const failed = page.waitForResponse(texture);
     await page.goto('/');
-    await page.waitForFunction(() => window.triedWebGL);
-    const deck = page.getByRole('group', { name: 'Featured albums' });
-    const href = await deck.getByRole('link').getAttribute('href');
-    await deck.getByRole('button', { name: 'Next album' }).click();
-    assert.notEqual(await deck.getByRole('link').getAttribute('href'), href);
-    assert.equal(await page.locator('canvas').count(), 1);
-    assert.equal(await page.locator('canvas').evaluate(el => !!el.getContext('2d')), true);
+    await page.locator('#photography').scrollIntoViewIfNeeded();
+    assert.equal((await failed).status(), 503);
+    await gravity.waitFor({ state: 'detached' });
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    assert.ok(await nav.isVisible());
+    await nav.getByRole('link', { name: 'Photos' }).click();
+    await page.waitForURL('/photos');
+    await page.getByRole('button', { name: /^All photos/ }).click();
+    await page.getByRole('button', { name: /^Open photo 1 of/ }).click();
+    await page.getByRole('dialog').waitFor();
   });
 });
