@@ -370,6 +370,59 @@ afterEach(() => {
   });
 });
 
+function motionFrames() {
+  const frames = new Map();
+  let frameId = 0;
+  globalThis.requestAnimationFrame = fn => { frames.set(++frameId, fn); return frameId; };
+  globalThis.cancelAnimationFrame = id => frames.delete(id);
+  globalThis.innerWidth = 800;
+  globalThis.innerHeight = 600;
+  return frames;
+}
+
+test('the cursor rests between moves, frames a button, and stops on exit', async () => {
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  spyOn(window, 'matchMedia').mockImplementation(q => q.includes('pointer') ? { matches: true } : motion);
+  const frames = motionFrames();
+  const host = await mount(h('div', null, h(Cursor), h('button', null, 'Target')));
+  const cursor = host.querySelector('.vf-cursor');
+  const button = host.querySelector('button');
+  button.getBoundingClientRect = () => new window.DOMRect(180, 120, 96, 48);
+  const move = (target, x, y) => target.dispatchEvent(new PointerEvent('pointermove', {
+    clientX: x, clientY: y, bubbles: true,
+  }));
+  function settle() {
+    for (let i = 0; frames.size && i < 60; i++) {
+      const pending = [...frames.values()];
+      frames.clear();
+      for (const fn of pending) fn(i * 16);
+    }
+    expect(frames.size).toBe(0);
+  }
+
+  expect(frames.size).toBe(0);
+  move(host, 40, 60);
+  settle();
+  const start = cursor.style.transform;
+  expect(start).not.toBe('');
+  move(button, 190, 125);
+  move(button, 195, 125);
+  expect(frames.size).toBe(1);
+  settle();
+  expect(cursor.style.transform).not.toBe(start);
+  expect(parseFloat(cursor.style.width)).toBeGreaterThan(96);
+  expect(parseFloat(cursor.style.height)).toBeGreaterThan(48);
+
+  move(host, 700, 500);
+  document.dispatchEvent(new PointerEvent('pointerout'));
+  expect(frames.size).toBe(0);
+  expect(cursor.classList.contains('on')).toBe(false);
+  move(host, 40, 60);
+  settle();
+  expect(cursor.classList.contains('on')).toBe(true);
+  expect(cursor.style.transform).toBe(start);
+});
+
 for (const initiallyReduced of [false, true]) {
   test(`live reduced motion stops/restarts effects and releases subscriptions (initial reduce=${initiallyReduced})`, async () => {
     spyOn(window.HTMLCanvasElement.prototype, 'getContext').mockImplementation(kind =>
@@ -382,12 +435,7 @@ for (const initiallyReduced of [false, true]) {
       removeEventListener: (type, fn) => { if (type === 'change') listeners.delete(fn); },
     };
     spyOn(window, 'matchMedia').mockImplementation(q => q.includes('prefers-reduced-motion') ? query : { matches: true });
-    const frames = new Map();
-    let frameId = 0;
-    globalThis.requestAnimationFrame = fn => { frames.set(++frameId, fn); return frameId; };
-    globalThis.cancelAnimationFrame = id => frames.delete(id);
-    globalThis.innerWidth = 800;
-    globalThis.innerHeight = 600;
+    const frames = motionFrames();
     const targets = [[window, 'pointermove'], [document, 'pointerout'], [window, 'scroll']];
     const active = targets.map(() => new Set());
     for (const target of [window, document]) {

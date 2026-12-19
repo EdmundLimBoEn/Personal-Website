@@ -33,7 +33,12 @@ export default function Cursor() {
     const tgt = { ...cur };
     let mode = "";
     let visible = false;
-    let raf = 0;
+    let raf: number | null = null;
+
+    const stop = () => {
+      if (raf !== null) cancelAnimationFrame(raf);
+      raf = null;
+    };
 
     const apply = () => {
       el.style.transform = `translate3d(${cur.x - cur.w / 2}px, ${cur.y - cur.h / 2}px, 0)`;
@@ -46,11 +51,17 @@ export default function Cursor() {
       cur.y += (tgt.y - cur.y) * 0.5;
       cur.w += (tgt.w - cur.w) * 0.28;
       cur.h += (tgt.h - cur.h) * 0.28;
+      const settled = Math.max(
+        Math.abs(tgt.x - cur.x), Math.abs(tgt.y - cur.y),
+        Math.abs(tgt.w - cur.w), Math.abs(tgt.h - cur.h),
+      ) < 0.01;
+      if (settled) Object.assign(cur, tgt);
       apply();
-      raf = requestAnimationFrame(loop);
+      raf = settled ? null : requestAnimationFrame(loop);
     };
 
     const onMove = (e: PointerEvent) => {
+      if (raf === null) raf = requestAnimationFrame(loop);
       if (!visible) {
         visible = true;
         el.classList.add("on");
@@ -89,6 +100,7 @@ export default function Cursor() {
 
     const onLeave = (e: PointerEvent) => {
       if (!e.relatedTarget) {
+        stop();
         visible = false;
         el.classList.remove("on");
       }
@@ -96,11 +108,10 @@ export default function Cursor() {
 
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerout", onLeave);
-    raf = requestAnimationFrame(loop);
     return () => {
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerout", onLeave);
-      cancelAnimationFrame(raf);
+      stop();
     };
   }, [enabled]);
 
