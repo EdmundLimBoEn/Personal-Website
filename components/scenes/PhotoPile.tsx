@@ -209,10 +209,8 @@ function Walls() {
 /* ---------------- scroll shake: scrolling jolts the pile ---------------- */
 
 function ScrollShake({
-  active,
   bodies,
 }: {
-  active: boolean;
   bodies: React.RefObject<(RapierRigidBody | null)[]>;
 }) {
   const lastY = useRef<number | null>(null);
@@ -225,7 +223,7 @@ function ScrollShake({
     }
     const dy = y - lastY.current;
     lastY.current = y;
-    if (!active || Math.abs(dy) < 2) return;
+    if (Math.abs(dy) < 2) return;
     // scroll velocity → jolt strength (capped so flings stay controlled)
     const k = THREE.MathUtils.clamp(dy * 0.0035, -0.4, 0.4);
     bodies.current.forEach((b, i) => {
@@ -365,6 +363,7 @@ export default function PhotoPile({ prints }: { prints: PrintPhoto[] }) {
         aria-hidden="true"
       >
         <Canvas
+          frameloop={running ? "always" : "demand"}
           dpr={[1, 1.75]}
           camera={{ position: [0, 0, 9], fov: 36 }}
           gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
@@ -384,7 +383,7 @@ export default function PhotoPile({ prints }: { prints: PrintPhoto[] }) {
                 />
               ))}
               <GravityFX gravityOn={gravityOn} bodies={bodies} />
-              <ScrollShake active={running} bodies={bodies} />
+              {running && <ScrollShake bodies={bodies} />}
             </Physics>
           </Suspense>
         </Canvas>
