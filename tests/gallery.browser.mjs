@@ -122,6 +122,34 @@ test('gallery contains focus, blocks background focus, navigates and restores th
   });
 });
 
+test('an effects download failure leaves the gallery and its settings usable', async () => {
+  await withPage({ reducedMotion: 'no-preference' }, async page => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto('/photos/football');
+    await page.waitForFunction(() => localStorage.getItem('motion-fx') === '0');
+    const toggle = page.getByRole('button', { name: 'Extra effects' });
+    await toggle.scrollIntoViewIfNeeded();
+    await page.route('**/_next/static/chunks/**', route => route.request().resourceType() === 'script'
+      ? route.fulfill({ status: 503, contentType: 'text/javascript', body: '' })
+      : route.continue());
+    const failed = page.waitForResponse(r => r.status() === 503 && r.request().resourceType() === 'script');
+    await toggle.click();
+    await failed;
+    await page.waitForLoadState('networkidle');
+    await page.unroute('**/_next/static/chunks/**');
+
+    assert.deepEqual(errors, []);
+    assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+    await page.getByRole('button', { name: /^Open photo 1 of/ }).click();
+    await page.getByRole('dialog').waitFor();
+    await page.keyboard.press('Escape');
+    await page.getByRole('dialog').waitFor({ state: 'detached' });
+    await toggle.click();
+    await page.waitForFunction(() => localStorage.getItem('motion-fx') === '0');
+  });
+});
+
 test('live reduced-motion changes stop and restart the cursor and smooth scrolling', async () => {
   await withPage({ effects: true, reducedMotion: 'no-preference', hasTouch: false }, async page => {
     await page.goto('/photos/football');

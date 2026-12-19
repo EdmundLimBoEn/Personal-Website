@@ -2,9 +2,11 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import { catchError } from "next/error";
 
 const SmoothScroll = dynamic(() => import("./SmoothScroll"), { ssr: false });
 const Cursor = dynamic(() => import("./Cursor"), { ssr: false });
+const EffectBoundary = catchError(() => null);
 
 const MotionModeContext = createContext<{ full: boolean; toggle: () => void }>({
   full: false,
@@ -49,7 +51,12 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
 
 export function MotionEffects() {
   const { full } = useMotionMode();
-  return full && <><SmoothScroll /><Cursor /></>;
+  return full && (
+    <>
+      <EffectBoundary><SmoothScroll /></EffectBoundary>
+      <EffectBoundary><Cursor /></EffectBoundary>
+    </>
+  );
 }
 
 export function FxToggle() {
