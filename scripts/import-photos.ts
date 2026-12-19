@@ -51,12 +51,22 @@ function formatShutter(t?: number): string | undefined {
   return t >= 1 ? `${t}s` : `1/${Math.round(1 / t)}`;
 }
 
+function captureYear(value: unknown): string | undefined {
+  if (typeof value !== "string") return;
+  const day = value.trim().split(/\s/, 1)[0].replaceAll(":", "-");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day.startsWith("0000")) return;
+  const date = new Date(day);
+  if (Number.isFinite(date.getTime()) && date.toISOString().startsWith(day)) return day.slice(0, 4);
+}
+
 async function readExif(file: string): Promise<{ line?: string; year?: string }> {
   try {
     // Pick only the fields we display — GPS is never parsed.
     const tags = await exifr.parse(file, {
       pick: ["Model", "FNumber", "ExposureTime", "ISO", "FocalLength", "DateTimeOriginal"],
       gps: false,
+      // exifr's Date conversion rolls zero or impossible dates into a different day.
+      reviveValues: false,
     });
     if (!tags) return {};
     const parts = [
@@ -66,11 +76,7 @@ async function readExif(file: string): Promise<{ line?: string; year?: string }>
       formatShutter(tags.ExposureTime),
       tags.ISO ? `ISO ${tags.ISO}` : undefined,
     ].filter(Boolean);
-    const year =
-      tags.DateTimeOriginal instanceof Date
-        ? String(tags.DateTimeOriginal.getFullYear())
-        : undefined;
-    return { line: parts.length ? parts.join(" · ") : undefined, year };
+    return { line: parts.length ? parts.join(" · ") : undefined, year: captureYear(tags.DateTimeOriginal) };
   } catch {
     return {};
   }
@@ -92,14 +98,11 @@ async function processPhoto(srcFile: string, outDir: string, slug: string, outNa
     .webp({ quality: 30 })
     .toBuffer();
 
-  const { line } = await readExif(srcFile);
-
   return {
     src: `/photos/${slug}/${outName}`,
     width: info.width,
     height: info.height,
     blurDataURL: `data:image/webp;base64,${blur.toString("base64")}`,
-    exif: line,
   };
 }
 
@@ -159,8 +162,9 @@ export async function importPhotos(root = ROOT, clear = false) {
         let year: string | undefined;
         for (const file of files) {
           const photo = await processPhoto(file.source, outDir, slug, file.outName);
-          if (!year) year = (await readExif(file.source)).year;
-          photos.push(photo);
+          const { line, year: photoYear } = await readExif(file.source);
+          year ??= photoYear;
+          photos.push({ ...photo, exif: line });
         }
         albums.push({ slug, title, year, photos });
       }
