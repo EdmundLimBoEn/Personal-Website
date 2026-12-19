@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import type { AlbumPreview } from "@/lib/photos";
 import { Arrow, Curl } from "./Marks";
 import { useHeroMotion } from "./motion/HeroMotion";
+import { photoArrowStep } from "./photoKeys";
 import useSwipe from "./useSwipe";
 import styles from "./PhotoDeck.module.css";
 
@@ -35,9 +36,10 @@ export default function PhotoDeck({ prints }: { prints: AlbumPreview[] }) {
       aria-roledescription="carousel"
       aria-label="Featured albums"
       onKeyDown={(event) => {
-        if (count < 2 || (event.key !== "ArrowRight" && event.key !== "ArrowLeft")) return;
+        const delta = photoArrowStep(event.nativeEvent);
+        if (count < 2 || !delta) return;
         event.preventDefault();
-        step(event.key === "ArrowRight" ? 1 : -1);
+        step(delta);
       }}
     >
       <Link
