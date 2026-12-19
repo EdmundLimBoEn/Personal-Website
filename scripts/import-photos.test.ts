@@ -88,6 +88,26 @@ test("successful import publishes valid references and removes stale images", ()
   assert.deepEqual(await readdir(path.join(root, "public/photos")), ["new-album"]);
 }));
 
+test("album years use the first valid camera date without publishing the original metadata", () => fixture(async (root) => {
+  const folder = path.join(root, "photos-src", "Trip");
+  await mkdir(folder, { recursive: true });
+  const dates = ["0000:00:00", "2023:02:29", "2024:02:29", "2025:01:01"];
+  for (const [index, date] of dates.entries()) {
+    await sharp({ create: { width: 8, height: 6, channels: 3, background: "#123456" } })
+      .withExif({ IFD0: { Model: "Test Camera" }, IFD2: { DateTimeOriginal: date + " 12:00:00", FocalLength: "35/1" } })
+      .jpeg().toFile(path.join(folder, index + ".jpg"));
+  }
+  await importPhotos(root);
+  const { albums: [album] } = JSON.parse(await readFile(path.join(root, "content/photos.json"), "utf8"));
+  assert.equal(album.year, "2024");
+  assert.equal(album.photos.length, dates.length);
+  for (const photo of album.photos) {
+    assert.equal(photo.exif, "Test Camera · 35mm");
+    const metadata = await sharp(path.join(root, "public", photo.src)).metadata();
+    assert.equal(metadata.exif, undefined);
+  }
+}));
+
 test("manifest publication failure rolls back the image replacement", () => fixture(async (root) => {
   await originals(root, ["Album/a.png"], true);
   await rm(path.join(root, "content/photos.json"));
